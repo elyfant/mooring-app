@@ -17,6 +17,7 @@ import {
 	Toolbar,
 	Typography,
 } from "@mui/material";
+import Link from "next/link";
 
 export default function HomePage() {
 	const { mode, toggle } = useColorMode();
@@ -91,8 +92,13 @@ export default function HomePage() {
 						</CardContent>
 					</Card>
 
-					<Button variant="contained" size="large" disabled>
-						Start a design — coming in build phase 5
+					<Button
+						variant="contained"
+						size="large"
+						component={Link}
+						href="/design/new"
+					>
+						Start a design
 					</Button>
 				</Stack>
 			</Container>
