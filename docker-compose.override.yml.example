@@ -1,0 +1,23 @@
+# Machine-local compose overrides. Copy to `docker-compose.override.yml`
+# (gitignored, auto-merged by `docker compose`) if you need it.
+#
+# --------------------------------------------------------------------------- #
+# Use case: host -> container TCP is unreliable (a VPN such as Cisco
+# AnyConnect interferes with Docker's bridge networking — connections to
+# 127.0.0.1:5434 hang / time out even though the port is "published").
+#
+# This exposes Postgres over a host-mounted Unix socket, which bypasses the
+# bridge entirely. Then set in api/.env:
+#
+#   DATABASE_URL=postgresql+psycopg://mooring:mooring@/mooring?host=/tmp/mooring-pg
+#
+# and `mkdir -p /tmp/mooring-pg` before `docker compose up`.
+# --------------------------------------------------------------------------- #
+
+services:
+  db:
+    volumes:
+      # both entries — Compose merges by target path, but list them so it is
+      # unambiguous that the data volume is kept.
+      - db_data:/var/lib/postgresql/data
+      - /tmp/mooring-pg:/var/run/postgresql
