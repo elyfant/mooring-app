@@ -92,9 +92,10 @@ Commit both generated files. See `docs/architecture.md` §4.4.
 | `POST /v1/analyse` | working — static and time-series quasi-static analysis via `submoor` (phase 3) |
 | everything else | `501` with a pointer to the architecture section / build phase |
 
-Web: `/` landing + `/design/new` mooring builder (phase 5) — build a mooring
-from the catalogue or custom elements, set the environment, **Run analysis**.
-The polished results tabs are phase 6.
+Web: `/` landing + `/design/new` mooring builder — build a mooring from the
+catalogue or custom elements, set the environment, **Run analysis** → five
+results tabs (Summary / Elements / Criteria / Warnings / Errors) + a solved-shape
+schematic; edit and re-run replaces results in place (phases 5–6).
 
 ## Migrations
 

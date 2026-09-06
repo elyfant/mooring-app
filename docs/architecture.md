@@ -850,7 +850,11 @@ Backups: `pg_dump` of the mooring DB on its own cron, separate from OGDB's.
    `AnalyseRequest` → `POST /v1/analyse` → a compact result card (summary +
    the four criteria + errors/warnings + raw JSON). The five polished tabs and
    the solved-shape schematic are phase 6.
-6. **Analyse loop** — `POST /v1/analyse`, the five results tabs, edit → re-run.
+6. **Analyse loop** ✅ — `useAnalysis(request)` query keyed on the request
+   (TanStack caches on the hash); five results tabs (Summary / Elements /
+   Criteria / Warnings / Errors, with counts, Errors auto-focus on failure);
+   `SolvedSchematic` SVG from `result.geometry`; a "design changed" stale banner
+   → "Re-run analysis" replaces results in place.
 7. **Auth** — `users` + `user_tokens` tables; JWT; self-service register →
    email verify → login; resend + password reset; `slowapi`/Redis rate limits;
    `mailhog` in the dev compose. See §6.
