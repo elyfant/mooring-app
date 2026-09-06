@@ -1,7 +1,7 @@
 "use client";
 
 import type { AnalyseRequest } from "@/lib/builder/types";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { api } from "./client";
 
 export function useMeta() {
@@ -28,10 +28,21 @@ export function useComponents(params: { kind?: string; q?: string } = {}) {
 	});
 }
 
-export function useAnalyse() {
-	return useMutation({
-		mutationFn: async (body: AnalyseRequest) => {
-			const { data, error } = await api.POST("/v1/analyse", { body });
+/**
+ * Run an analysis. Cached on the request itself (TanStack hashes the queryKey),
+ * so re-running with an unchanged mooring + current profile is served from cache
+ * and a changed one replaces the previous result in place. Pass `null` to hold.
+ */
+export function useAnalysis(request: AnalyseRequest | null) {
+	return useQuery({
+		queryKey: ["analyse", request],
+		enabled: request !== null,
+		staleTime: 5 * 60_000,
+		gcTime: 30 * 60_000,
+		retry: false,
+		queryFn: async () => {
+			if (!request) throw new Error("no analysis request");
+			const { data, error } = await api.POST("/v1/analyse", { body: request });
 			if (error) {
 				const detail = (error as { detail?: unknown }).detail;
 				throw new Error(

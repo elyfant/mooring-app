@@ -1,13 +1,14 @@
 "use client";
 
 import { AddCustomElementDialog } from "@/components/builder/AddCustomElementDialog";
-import { AnalysisResultCard } from "@/components/builder/AnalysisResultCard";
+import { AnalysisResults } from "@/components/builder/AnalysisResults";
 import { ClampOnList } from "@/components/builder/ClampOnList";
 import { ComponentPalette } from "@/components/builder/ComponentPalette";
 import { EnvironmentPanel } from "@/components/builder/EnvironmentPanel";
 import { MooringElementList } from "@/components/builder/MooringElementList";
 import { MooringSchematic } from "@/components/builder/MooringSchematic";
-import { useAnalyse } from "@/lib/api/hooks";
+import { SolvedSchematic } from "@/components/builder/SolvedSchematic";
+import { useAnalysis } from "@/lib/api/hooks";
 import {
 	canAnalyse,
 	clampOnFromCatalogue,
@@ -19,7 +20,11 @@ import {
 	saveDraft,
 	toAnalyseRequest,
 } from "@/lib/builder/state";
-import type { BuilderClampOn, BuilderElement } from "@/lib/builder/types";
+import type {
+	AnalyseRequest,
+	BuilderClampOn,
+	BuilderElement,
+} from "@/lib/builder/types";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
@@ -28,6 +33,7 @@ import {
 	AppBar,
 	Box,
 	Button,
+	CircularProgress,
 	Container,
 	IconButton,
 	Stack,
@@ -37,13 +43,14 @@ import {
 	Typography,
 } from "@mui/material";
 import Link from "next/link";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 
 export default function BuilderPage() {
 	const [state, dispatch] = useReducer(reducer, initialState);
 	const [customOpen, setCustomOpen] = useState(false);
 	const [hydrated, setHydrated] = useState(false);
-	const analyse = useAnalyse();
+	const [submitted, setSubmitted] = useState<AnalyseRequest | null>(null);
+	const analysis = useAnalysis(submitted);
 
 	// restore an in-progress draft (per-browser convenience)
 	useEffect(() => {
@@ -57,6 +64,10 @@ export default function BuilderPage() {
 	}, [state, hydrated]);
 
 	const runnable = canAnalyse(state);
+	const currentRequest = useMemo(() => toAnalyseRequest(state), [state]);
+	const stale =
+		submitted !== null &&
+		JSON.stringify(currentRequest) !== JSON.stringify(submitted);
 
 	return (
 		<>
@@ -73,7 +84,7 @@ export default function BuilderPage() {
 							onClick={() => {
 								clearDraft();
 								dispatch({ type: "reset" });
-								analyse.reset();
+								setSubmitted(null);
 							}}
 							aria-label="reset"
 						>
@@ -82,11 +93,21 @@ export default function BuilderPage() {
 					</Tooltip>
 					<Button
 						variant="contained"
-						startIcon={<PlayArrowIcon />}
-						disabled={!runnable || analyse.isPending}
-						onClick={() => analyse.mutate(toAnalyseRequest(state))}
+						startIcon={
+							analysis.isFetching ? (
+								<CircularProgress size={16} color="inherit" />
+							) : (
+								<PlayArrowIcon />
+							)
+						}
+						disabled={!runnable || analysis.isFetching}
+						onClick={() => setSubmitted(currentRequest)}
 					>
-						{analyse.isPending ? "Analysing…" : "Run analysis"}
+						{analysis.isFetching
+							? "Analysing…"
+							: stale
+								? "Re-run analysis"
+								: "Run analysis"}
 					</Button>
 				</Toolbar>
 			</AppBar>
@@ -128,7 +149,7 @@ export default function BuilderPage() {
 						/>
 					</Box>
 
-					{/* centre: the mooring */}
+					{/* centre: the mooring + results */}
 					<Stack spacing={2} sx={{ minWidth: 0 }}>
 						<TextField
 							label="Mooring name"
@@ -150,15 +171,21 @@ export default function BuilderPage() {
 						<MooringElementList elements={state.elements} dispatch={dispatch} />
 						<ClampOnList clampons={state.clampons} dispatch={dispatch} />
 
-						{analyse.isError && (
-							<Alert severity="error">{String(analyse.error?.message)}</Alert>
+						{analysis.isError && (
+							<Alert severity="error">{String(analysis.error?.message)}</Alert>
 						)}
-						{analyse.data && <AnalysisResultCard result={analyse.data} />}
+						{analysis.data && (
+							<AnalysisResults result={analysis.data} stale={stale} />
+						)}
 					</Stack>
 
 					{/* right: schematic + environment */}
 					<Stack spacing={3}>
-						<MooringSchematic elements={state.elements} />
+						{analysis.data?.geometry ? (
+							<SolvedSchematic result={analysis.data} />
+						) : (
+							<MooringSchematic elements={state.elements} />
+						)}
 						<EnvironmentPanel state={state} dispatch={dispatch} />
 					</Stack>
 				</Box>
