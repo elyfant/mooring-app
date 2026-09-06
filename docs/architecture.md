@@ -843,8 +843,13 @@ Backups: `pg_dump` of the mooring DB on its own cron, separate from OGDB's.
    `web/src/lib/api/schema.d.ts`; `openapi-fetch` client with bearer-token
    middleware; landing page exercises `/v1/meta` + `/v1/components`. `next dev`
    proxies `/v1` + `/healthz` to the API.
-5. **`web/` builder** — dnd-kit list, component picker, environment panel,
-   image render.
+5. **`web/` builder** ✅ — `/design/new`: searchable catalogue palette + custom-
+   element dialog, dnd-kit sortable element list with per-instance length/height,
+   clamp-on list, environment panel (depth / seabed / current-profile rows),
+   order-based schematic glyphs, localStorage draft. "Run analysis" builds the
+   `AnalyseRequest` → `POST /v1/analyse` → a compact result card (summary +
+   the four criteria + errors/warnings + raw JSON). The five polished tabs and
+   the solved-shape schematic are phase 6.
 6. **Analyse loop** — `POST /v1/analyse`, the five results tabs, edit → re-run.
 7. **Auth** — `users` + `user_tokens` tables; JWT; self-service register →
    email verify → login; resend + password reset; `slowapi`/Redis rate limits;
