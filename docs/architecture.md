@@ -185,32 +185,47 @@ Rationale:
   `submoor.contract` module) is straightforward if a community forms around a
   shared format.
 
-### 4.1 Contract module structure
+### 4.1 Contract module structure  *(implemented — build phase 3)*
 
 ```
 api/src/mooring_api/contract/v1/
   schemas.py   # AnalyseRequest, AnalyseResponse, ElementResult, Diagnostic, ...
-  adapter.py   # request_to_submoor(req)  -> (MooringModel, FlowProfile)
-               # result_to_response(res, req) -> AnalyseResponse
-  errors.py    # SolverError / non-convergence -> Diagnostic
+  adapter.py   # analyse(req) -> AnalyseResponse   (the entry point)
+               #   request_to_submoor(req) -> (MooringModel, [FlowProfile])
+               #   _build_response / _evaluate_criteria / _structural_diagnostics / ...
+               #   MAPPED_FIELDS / EXPLICITLY_IGNORED  (the SolveResult tripwire)
+  errors.py    # Diagnostic + the DiagnosticCode taxonomy
 ```
 
-The `/v1/analyse` route handler is thin:
+The `/v1/analyse` route handler is thin — all the mapping and all the
+error handling live in `adapter.analyse`, which **always returns an
+`AnalyseResponse` (HTTP 200)**; a failed analysis (over-length mooring,
+non-convergence) comes back with `errors[]` populated and `converged=False`:
 
 ```python
 @router.post("/v1/analyse", response_model=AnalyseResponse)
-def analyse(req: AnalyseRequest) -> AnalyseResponse:
-    mooring, flow = adapter.request_to_submoor(req)      # Pydantic -> submoor
-    try:
-        result = submoor.solve_static(mooring, flow)     # the solver
-    except submoor.SolverError as e:
-        return adapter.solver_error_response(req, e)      # HTTP 200 + errors[]
-    return adapter.result_to_response(result, req)        # submoor -> Pydantic
+@limiter.limit("30/minute")
+def analyse(request: Request, body: AnalyseRequest) -> AnalyseResponse:
+    return adapter.analyse(body)   # only a genuine adapter bug escapes -> 500
 ```
+
+Inside `adapter.analyse`: build the `MooringModel` + one `FlowProfile` per
+current profile → `solve_static` once per profile (catching `SolverError` →
+error response) → assemble the response from a *representative* solve (the
+profile with the highest anchor tension) for the geometry/detail blocks, plus
+an envelope over all profiles for `criteria_checks` and `warnings`.
+
+The Hamilton criteria (`blowdown`, `instrument_tilt`, `line_tension`,
+`anchor_holding`) are re-checked in `adapter._evaluate_criteria` rather than by
+calling `submoor.analysis.dynamic_run` — that lets us keep each `SolveResult`
+(needed for geometry) and solve N times, not 2N. The **threshold values** still
+come from `submoor.constants.DesignCriteria` (overridable per request via
+`criteria`). If `submoor` later exposes an `evaluate(results, criteria)` that
+doesn't re-solve, move to it.
 
 **The adapter is the entire value of Option A.** It must stay as real
 indirection — do *not* collapse it into "Pydantic models that mirror the
-dataclasses 1:1". When `submoor` renames a field, the fix is one line in
+dataclasses 1:1". When `submoor` renames a field, the fix is in
 `adapter.py`; the contract (and therefore the frontend) is untouched.
 
 ### 4.2 Request schema (`AnalyseRequest`)
@@ -802,13 +817,17 @@ Backups: `pg_dump` of the mooring DB on its own cron, separate from OGDB's.
 
 ## 11. Build phases
 
-1. **`submoor` prep** — add `load_catalogue_from_db()`; confirm the public
-   surface (`solve_static`, `SolveResult`, `static_check`, `dynamic_run`) is
-   what the adapter will target; tag a release to pin.
-2. **`api/` scaffold** — FastAPI + SQLAlchemy + Alembic; `db` container; first
-   migration = §5 schema; data migration seeds from CSV.
-3. **Contract v1** — `schemas.py`, `adapter.py`, `errors.py`; `/v1/analyse`;
-   golden-file + no-unmapped-fields tests.
+1. **`submoor` prep** *(partly done)* — confirm the public surface
+   (`solve_static`, `SolveResult`, `DesignCriteria`, `ANCHOR_HOLD_*`); still to
+   do: `load_catalogue_from_db()`, tag a release to pin.
+2. **`api/` scaffold** ✅ — FastAPI + SQLAlchemy + Alembic; migration = §5 schema
+   (`0001_initial_schema.py`, verified against PG17); `scripts/seed_catalogue.py`
+   (→ Alembic data migration later); `/healthz`, `/v1/meta`, auth flow,
+   `GET /v1/components` working.
+3. **Contract v1** ✅ — `schemas.py`, `errors.py`, and `adapter.analyse` wiring
+   `submoor` in-process; `/v1/analyse` runs static and time-series analyses;
+   `test_no_unmapped_fields` tripwire + invariant-based contract tests passing.
+   Still to do: golden-file freezing under `tests/contract/golden/`.
 4. **Typed client** — `openapi-typescript` wired into `web/`.
 5. **`web/` builder** — dnd-kit list, component picker, environment panel,
    image render.

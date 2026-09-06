@@ -107,7 +107,7 @@ class AnalyseRequest(BaseModel):
 class SummaryBlock(BaseModel):
     mooring_length_m: float
     water_depth_m: float
-    net_buoyancy_kg: float
+    net_buoyancy_kg: float  # of everything above the anchor (+up); the release reserve
     top_float_height_m: float
     top_float_height_neutral_m: float
     top_float_blowdown_m: float
@@ -173,9 +173,11 @@ class AnalyseResponse(BaseModel):
     converged: bool
     iterations: int
 
-    summary: SummaryBlock
-    anchor: AnchorResult
-    elements: list[ElementResult]
+    # null when a pre-solve failure (e.g. over-length mooring) means there is no
+    # equilibrium to report — see errors[].
+    summary: SummaryBlock | None = None
+    anchor: AnchorResult | None = None
+    elements: list[ElementResult] = Field(default_factory=list)
     clampons: list[ClampOnResult] = Field(default_factory=list)
     criteria_checks: list[CriterionCheck] = Field(default_factory=list)
     warnings: list[Diagnostic] = Field(default_factory=list)

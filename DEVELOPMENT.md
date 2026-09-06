@@ -58,7 +58,7 @@ cd api
 | `GET /healthz`, `/healthz/db`, `/v1/meta` | working |
 | `POST /v1/auth/register` → email → `GET /v1/auth/verify` → `POST /v1/auth/login` → `GET /v1/auth/me` | working (check MailHog for the link) |
 | `GET /v1/components` | working (shared + your own) |
-| `POST /v1/analyse` | wired; returns `501` until the `submoor` adapter is built (phase 3) |
+| `POST /v1/analyse` | working — static and time-series quasi-static analysis via `submoor` (phase 3) |
 | everything else | `501` with a pointer to the architecture section / build phase |
 
 ## Migrations

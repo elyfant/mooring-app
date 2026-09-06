@@ -27,23 +27,20 @@ def test_openapi_schema_builds(client: TestClient) -> None:
         assert p in paths
 
 
-def test_analyse_is_wired_but_not_implemented(client: TestClient) -> None:
-    # valid minimal request -> passes Pydantic -> adapter NotImplementedError -> 501
-    req = {
-        "mooring": {
-            "water_depth_m": 100,
-            "elements": [
-                {"name": "float", "kind": "float", "buoyancy_kg": 100, "length_m": 1},
-                {"name": "anchor", "kind": "anchor", "buoyancy_kg": -500, "length_m": 0.5},
-            ],
-        },
-        "flow": {
-            "kind": "static",
-            "profiles": [{"points": [{"z_m": 100}, {"z_m": 0}]}],
-        },
-    }
-    r = client.post("/v1/analyse", json=req)
-    assert r.status_code == 501
+def test_analyse_static_runs(client: TestClient, rover_request: dict) -> None:
+    r = client.post("/v1/analyse", json=rover_request)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["schema_version"] == "1"
+    assert body["converged"] is True
+    assert body["kind"] == "static"
+    assert body["summary"] is not None
+    assert body["anchor"]["total_tension_kg"] > 0
+    assert len(body["elements"]) == 7
+    assert body["geometry"] is not None and len(body["geometry"]["node_x"]) > 10
+    # the four criteria checks are always present
+    codes = {c["code"] for c in body["criteria_checks"]}
+    assert codes == {"blowdown", "instrument_tilt", "line_tension", "anchor_holding"}
 
 
 def test_analyse_rejects_malformed_request(client: TestClient) -> None:
