@@ -838,7 +838,11 @@ Backups: `pg_dump` of the mooring DB on its own cron, separate from OGDB's.
    `submoor` in-process; `/v1/analyse` runs static and time-series analyses;
    `test_no_unmapped_fields` tripwire + invariant-based contract tests passing.
    Still to do: golden-file freezing under `tests/contract/golden/`.
-4. **Typed client** — `openapi-typescript` wired into `web/`.
+4. **Typed client + `web/` scaffold** ✅ — Next.js 15 / MUI 6 / TanStack Query /
+   Biome; `api/openapi.json` (committed) → `openapi-typescript` →
+   `web/src/lib/api/schema.d.ts`; `openapi-fetch` client with bearer-token
+   middleware; landing page exercises `/v1/meta` + `/v1/components`. `next dev`
+   proxies `/v1` + `/healthz` to the API.
 5. **`web/` builder** — dnd-kit list, component picker, environment panel,
    image render.
 6. **Analyse loop** — `POST /v1/analyse`, the five results tabs, edit → re-run.
