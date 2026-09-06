@@ -1,0 +1,46 @@
+# Local development infrastructure only — Postgres, Redis, MailHog.
+#
+# The api/ and web/ services run on the host during development (hot reload).
+# The production compose (api + web + caddy, on the NREC VM) is build phase 10 —
+# see docs/architecture.md §10.
+#
+# All ports bind to 127.0.0.1 only — never reachable off this machine.
+
+name: mooring-app
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mooring
+      POSTGRES_PASSWORD: mooring
+      POSTGRES_DB: mooring
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mooring -d mooring"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      # host 5434 — 5432 is a local system Postgres, 5433 is OGDB's ogdb-test
+      - "127.0.0.1:5434:5432"
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6381:6379"
+
+  mailhog:
+    # Catches every outgoing email in dev; nothing leaves the machine.
+    # SMTP on :1025, web inbox on http://localhost:8025
+    image: mailhog/mailhog:v1.0.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  db_data:

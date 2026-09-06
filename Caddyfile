@@ -1,0 +1,17 @@
+# DRAFT — build phase 10 (architecture.md §10).
+# Public-facing reverse proxy + automatic TLS on the NREC VM.
+
+{$DOMAIN} {
+	# API
+	handle /v1/* {
+		reverse_proxy api:8000
+	}
+	handle /healthz* {
+		reverse_proxy api:8000
+	}
+
+	# Frontend
+	handle {
+		reverse_proxy web:3000
+	}
+}

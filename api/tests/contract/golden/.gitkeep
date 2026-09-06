@@ -1,0 +1,3 @@
+# Golden request/response pairs for /v1/analyse contract tests land here
+# (build phase 3). Each is a checked-in expected JSON that a `submoor` bump
+# must still reproduce within tolerance.

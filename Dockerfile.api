@@ -1,0 +1,29 @@
+# DRAFT — build phase 10 (architecture.md §10).
+#
+# This image cannot build until `submoor` is installable from an index (a
+# tagged PyPI release or a git URL). During local development the api runs on
+# the host against a sibling `submoor` checkout — see DEVELOPMENT.md.
+
+FROM python:3.12-slim AS base
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /app
+
+# TODO(phase 10): pin the released solver, e.g.
+#   RUN pip install "submoor==X.Y.Z"
+# or a git ref:
+#   RUN pip install "submoor @ git+https://github.com/OWNER/submoor@vX.Y.Z"
+
+COPY api/pyproject.toml api/README.md ./api/
+COPY api/src ./api/src
+RUN pip install ./api
+
+COPY api/alembic.ini ./api/alembic.ini
+COPY api/alembic ./api/alembic
+
+WORKDIR /app/api
+EXPOSE 8000
+
+# Run migrations then serve.
+CMD ["sh", "-c", "alembic upgrade head && uvicorn mooring_api.main:app --host 0.0.0.0 --port 8000"]
