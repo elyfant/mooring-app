@@ -1,0 +1,2053 @@
+{
+  "components": {
+    "schemas": {
+      "AnalyseRequest": {
+        "properties": {
+          "criteria": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CriteriaSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "flow": {
+            "$ref": "#/components/schemas/FlowSpec"
+          },
+          "mooring": {
+            "$ref": "#/components/schemas/MooringSpec"
+          },
+          "schema_version": {
+            "const": "1",
+            "default": "1",
+            "title": "Schema Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mooring",
+          "flow"
+        ],
+        "title": "AnalyseRequest",
+        "type": "object"
+      },
+      "AnalyseResponse": {
+        "properties": {
+          "anchor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnchorResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clampons": {
+            "items": {
+              "$ref": "#/components/schemas/ClampOnResult"
+            },
+            "title": "Clampons",
+            "type": "array"
+          },
+          "converged": {
+            "title": "Converged",
+            "type": "boolean"
+          },
+          "criteria_checks": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionCheck"
+            },
+            "title": "Criteria Checks",
+            "type": "array"
+          },
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/ElementResult"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "geometry": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Geometry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "iterations": {
+            "title": "Iterations",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "static",
+              "timeseries"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "1",
+            "default": "1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "submoor_version": {
+            "title": "Submoor Version",
+            "type": "string"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryBlock"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/Diagnostic"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "submoor_version",
+          "kind",
+          "converged",
+          "iterations"
+        ],
+        "title": "AnalyseResponse",
+        "type": "object"
+      },
+      "AnchorResult": {
+        "properties": {
+          "horizontal_load_kg": {
+            "title": "Horizontal Load Kg",
+            "type": "number"
+          },
+          "safe_dry_concrete_mass_kg": {
+            "title": "Safe Dry Concrete Mass Kg",
+            "type": "number"
+          },
+          "safe_dry_steel_mass_kg": {
+            "title": "Safe Dry Steel Mass Kg",
+            "type": "number"
+          },
+          "safe_wet_mass_kg": {
+            "title": "Safe Wet Mass Kg",
+            "type": "number"
+          },
+          "total_tension_kg": {
+            "title": "Total Tension Kg",
+            "type": "number"
+          },
+          "vertical_load_kg": {
+            "title": "Vertical Load Kg",
+            "type": "number"
+          },
+          "weight_on_bottom_kg": {
+            "title": "Weight On Bottom Kg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total_tension_kg",
+          "vertical_load_kg",
+          "horizontal_load_kg",
+          "weight_on_bottom_kg",
+          "safe_wet_mass_kg",
+          "safe_dry_steel_mass_kg",
+          "safe_dry_concrete_mass_kg"
+        ],
+        "title": "AnchorResult",
+        "type": "object"
+      },
+      "ClampOnResult": {
+        "properties": {
+          "blowdown_m": {
+            "title": "Blowdown M",
+            "type": "number"
+          },
+          "excursion_m": {
+            "title": "Excursion M",
+            "type": "number"
+          },
+          "height_m": {
+            "title": "Height M",
+            "type": "number"
+          },
+          "height_neutral_m": {
+            "title": "Height Neutral M",
+            "type": "number"
+          },
+          "host_element_index": {
+            "title": "Host Element Index",
+            "type": "integer"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tilt_deg": {
+            "title": "Tilt Deg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "height_m",
+          "height_neutral_m",
+          "blowdown_m",
+          "excursion_m",
+          "tilt_deg",
+          "host_element_index"
+        ],
+        "title": "ClampOnResult",
+        "type": "object"
+      },
+      "ClampOnSpec": {
+        "properties": {
+          "breaking_load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breaking Load Kg"
+          },
+          "buoyancy_kg": {
+            "title": "Buoyancy Kg",
+            "type": "number"
+          },
+          "component_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Component Ref"
+          },
+          "diameter_m": {
+            "default": 0.0,
+            "title": "Diameter M",
+            "type": "number"
+          },
+          "drag": {
+            "default": 1.3,
+            "title": "Drag",
+            "type": "number"
+          },
+          "height_m": {
+            "title": "Height M",
+            "type": "number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/Kind"
+          },
+          "length_m": {
+            "title": "Length M",
+            "type": "number"
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "width_m": {
+            "default": 0.0,
+            "title": "Width M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "buoyancy_kg",
+          "length_m",
+          "height_m"
+        ],
+        "title": "ClampOnSpec",
+        "type": "object"
+      },
+      "ComponentOut": {
+        "properties": {
+          "breaking_load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breaking Load Kg"
+          },
+          "buoyancy_kg": {
+            "title": "Buoyancy Kg",
+            "type": "number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "diameter_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diameter M"
+          },
+          "drag": {
+            "title": "Drag",
+            "type": "number"
+          },
+          "drag_tangential": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drag Tangential"
+          },
+          "gimballed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gimballed"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "image_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Path"
+          },
+          "is_clampon": {
+            "title": "Is Clampon",
+            "type": "boolean"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "length_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length M"
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "owner_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Id"
+          },
+          "review": {
+            "title": "Review",
+            "type": "boolean"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "width_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width M"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "short_name",
+          "kind",
+          "is_clampon",
+          "buoyancy_kg",
+          "length_m",
+          "width_m",
+          "diameter_m",
+          "drag",
+          "drag_tangential",
+          "material",
+          "breaking_load_kg",
+          "gimballed",
+          "image_path",
+          "owner_id",
+          "source",
+          "review",
+          "created_at"
+        ],
+        "title": "ComponentOut",
+        "type": "object"
+      },
+      "CriteriaSpec": {
+        "properties": {
+          "anchor_safety_factor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Safety Factor"
+          },
+          "max_excursion_fraction": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Excursion Fraction"
+          },
+          "max_instrument_tilt_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Instrument Tilt Deg"
+          },
+          "tension_fraction_kevlar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tension Fraction Kevlar"
+          },
+          "tension_fraction_wire": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tension Fraction Wire"
+          }
+        },
+        "title": "CriteriaSpec",
+        "type": "object"
+      },
+      "CriterionCheck": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "threshold": {
+            "title": "Threshold",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "value",
+          "threshold",
+          "unit",
+          "passed"
+        ],
+        "title": "CriterionCheck",
+        "type": "object"
+      },
+      "Diagnostic": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "element_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Element Index"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "title": "Diagnostic",
+        "type": "object"
+      },
+      "ElementResult": {
+        "properties": {
+          "blowdown_m": {
+            "title": "Blowdown M",
+            "type": "number"
+          },
+          "excursion_m": {
+            "title": "Excursion M",
+            "type": "number"
+          },
+          "height_mid_m": {
+            "title": "Height Mid M",
+            "type": "number"
+          },
+          "height_neutral_m": {
+            "title": "Height Neutral M",
+            "type": "number"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tension_bottom_kg": {
+            "title": "Tension Bottom Kg",
+            "type": "number"
+          },
+          "tension_top_kg": {
+            "title": "Tension Top Kg",
+            "type": "number"
+          },
+          "tilt_bottom_deg": {
+            "title": "Tilt Bottom Deg",
+            "type": "number"
+          },
+          "tilt_deg": {
+            "title": "Tilt Deg",
+            "type": "number"
+          },
+          "tilt_top_deg": {
+            "title": "Tilt Top Deg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "index",
+          "name",
+          "height_mid_m",
+          "height_neutral_m",
+          "blowdown_m",
+          "excursion_m",
+          "tilt_deg",
+          "tilt_top_deg",
+          "tilt_bottom_deg",
+          "tension_top_kg",
+          "tension_bottom_kg"
+        ],
+        "title": "ElementResult",
+        "type": "object"
+      },
+      "ElementSpec": {
+        "properties": {
+          "breaking_load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breaking Load Kg"
+          },
+          "buoyancy_kg": {
+            "title": "Buoyancy Kg",
+            "type": "number"
+          },
+          "component_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Component Ref"
+          },
+          "diameter_m": {
+            "default": 0.0,
+            "title": "Diameter M",
+            "type": "number"
+          },
+          "drag": {
+            "default": 1.3,
+            "title": "Drag",
+            "type": "number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/Kind"
+          },
+          "length_m": {
+            "title": "Length M",
+            "type": "number"
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "width_m": {
+            "default": 0.0,
+            "title": "Width M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "buoyancy_kg",
+          "length_m"
+        ],
+        "title": "ElementSpec",
+        "type": "object"
+      },
+      "FlowPoint": {
+        "properties": {
+          "u_ms": {
+            "default": 0.0,
+            "title": "U Ms",
+            "type": "number"
+          },
+          "v_ms": {
+            "default": 0.0,
+            "title": "V Ms",
+            "type": "number"
+          },
+          "w_ms": {
+            "default": 0.0,
+            "title": "W Ms",
+            "type": "number"
+          },
+          "z_m": {
+            "title": "Z M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "z_m"
+        ],
+        "title": "FlowPoint",
+        "type": "object"
+      },
+      "FlowProfileSpec": {
+        "properties": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/FlowPoint"
+            },
+            "minItems": 2,
+            "title": "Points",
+            "type": "array"
+          },
+          "t": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "title": "FlowProfileSpec",
+        "type": "object"
+      },
+      "FlowSpec": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "static",
+              "timeseries"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "profiles": {
+            "items": {
+              "$ref": "#/components/schemas/FlowProfileSpec"
+            },
+            "maxItems": 5000,
+            "minItems": 1,
+            "title": "Profiles",
+            "type": "array"
+          },
+          "water_density_kgm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Water Density Kgm3"
+          }
+        },
+        "required": [
+          "kind",
+          "profiles"
+        ],
+        "title": "FlowSpec",
+        "type": "object"
+      },
+      "ForgotIn": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "ForgotIn",
+        "type": "object"
+      },
+      "Geometry": {
+        "properties": {
+          "node_element_index": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Node Element Index",
+            "type": "array"
+          },
+          "node_psi_deg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Node Psi Deg",
+            "type": "array"
+          },
+          "node_tension_kg": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Node Tension Kg",
+            "type": "array"
+          },
+          "node_x": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Node X",
+            "type": "array"
+          },
+          "node_y": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Node Y",
+            "type": "array"
+          },
+          "node_z": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Node Z",
+            "type": "array"
+          }
+        },
+        "required": [
+          "node_x",
+          "node_y",
+          "node_z",
+          "node_tension_kg",
+          "node_psi_deg",
+          "node_element_index"
+        ],
+        "title": "Geometry",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "HealthOut",
+        "type": "object"
+      },
+      "Kind": {
+        "enum": [
+          "float",
+          "line",
+          "fastener",
+          "instrument",
+          "release",
+          "anchor",
+          "misc"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "LoginIn": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "LoginIn",
+        "type": "object"
+      },
+      "MetaOut": {
+        "properties": {
+          "api_version": {
+            "title": "Api Version",
+            "type": "string"
+          },
+          "contract_version": {
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "submoor_version": {
+            "title": "Submoor Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "api_version",
+          "contract_version",
+          "submoor_version"
+        ],
+        "title": "MetaOut",
+        "type": "object"
+      },
+      "MooringSpec": {
+        "properties": {
+          "clampons": {
+            "items": {
+              "$ref": "#/components/schemas/ClampOnSpec"
+            },
+            "maxItems": 200,
+            "title": "Clampons",
+            "type": "array"
+          },
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/ElementSpec"
+            },
+            "maxItems": 200,
+            "minItems": 2,
+            "title": "Elements",
+            "type": "array"
+          },
+          "name": {
+            "default": "mooring",
+            "title": "Name",
+            "type": "string"
+          },
+          "seabed_type": {
+            "$ref": "#/components/schemas/SeabedType",
+            "default": "unknown"
+          },
+          "water_depth_m": {
+            "exclusiveMinimum": 0.0,
+            "title": "Water Depth M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "water_depth_m",
+          "elements"
+        ],
+        "title": "MooringSpec",
+        "type": "object"
+      },
+      "RegisterIn": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "RegisterIn",
+        "type": "object"
+      },
+      "ResendIn": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "ResendIn",
+        "type": "object"
+      },
+      "ResetIn": {
+        "properties": {
+          "new_password": {
+            "maxLength": 128,
+            "minLength": 10,
+            "title": "New Password",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "new_password"
+        ],
+        "title": "ResetIn",
+        "type": "object"
+      },
+      "SeabedType": {
+        "enum": [
+          "mud",
+          "sand",
+          "gravel",
+          "rock",
+          "unknown"
+        ],
+        "title": "SeabedType",
+        "type": "string"
+      },
+      "Severity": {
+        "enum": [
+          "error",
+          "warning",
+          "info"
+        ],
+        "title": "Severity",
+        "type": "string"
+      },
+      "SummaryBlock": {
+        "properties": {
+          "mooring_length_m": {
+            "title": "Mooring Length M",
+            "type": "number"
+          },
+          "net_buoyancy_kg": {
+            "title": "Net Buoyancy Kg",
+            "type": "number"
+          },
+          "top_float_blowdown_m": {
+            "title": "Top Float Blowdown M",
+            "type": "number"
+          },
+          "top_float_height_m": {
+            "title": "Top Float Height M",
+            "type": "number"
+          },
+          "top_float_height_neutral_m": {
+            "title": "Top Float Height Neutral M",
+            "type": "number"
+          },
+          "water_depth_m": {
+            "title": "Water Depth M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mooring_length_m",
+          "water_depth_m",
+          "net_buoyancy_kg",
+          "top_float_height_m",
+          "top_float_height_neutral_m",
+          "top_float_blowdown_m"
+        ],
+        "title": "SummaryBlock",
+        "type": "object"
+      },
+      "TokenOut": {
+        "properties": {
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "token_type": {
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "TokenOut",
+        "type": "object"
+      },
+      "UserOut": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "email_verified_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Verified At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "role",
+          "status",
+          "email_verified_at"
+        ],
+        "title": "UserOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "title": "Mooring Designer API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "healthz_healthz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Healthz",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/healthz/db": {
+      "get": {
+        "operationId": "healthz_db_healthz_db_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Healthz Db",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/analyse": {
+      "post": {
+        "operationId": "analyse_v1_analyse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyseResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Analyse",
+        "tags": [
+          "analyse"
+        ]
+      }
+    },
+    "/v1/auth/forgot": {
+      "post": {
+        "operationId": "forgot_password_v1_auth_forgot_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Forgot Password V1 Auth Forgot Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Forgot Password"
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "login_v1_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login"
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "me_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Me"
+      }
+    },
+    "/v1/auth/register": {
+      "post": {
+        "operationId": "register_v1_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Register V1 Auth Register Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register"
+      }
+    },
+    "/v1/auth/resend-verification": {
+      "post": {
+        "operationId": "resend_verification_v1_auth_resend_verification_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Resend Verification V1 Auth Resend Verification Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resend Verification"
+      }
+    },
+    "/v1/auth/reset": {
+      "post": {
+        "operationId": "reset_password_v1_auth_reset_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reset Password"
+      }
+    },
+    "/v1/auth/verify": {
+      "get": {
+        "operationId": "verify_v1_auth_verify_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify"
+      }
+    },
+    "/v1/components": {
+      "get": {
+        "operationId": "list_components_v1_components_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ComponentOut"
+                  },
+                  "title": "Response List Components V1 Components Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Components",
+        "tags": [
+          "components"
+        ]
+      },
+      "post": {
+        "operationId": "create_component_v1_components_post",
+        "responses": {
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Component",
+        "tags": [
+          "components"
+        ]
+      }
+    },
+    "/v1/components/{component_id}": {
+      "delete": {
+        "operationId": "delete_component_v1_components__component_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "component_id",
+            "required": true,
+            "schema": {
+              "title": "Component Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Component",
+        "tags": [
+          "components"
+        ]
+      },
+      "patch": {
+        "operationId": "update_component_v1_components__component_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "component_id",
+            "required": true,
+            "schema": {
+              "title": "Component Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Component",
+        "tags": [
+          "components"
+        ]
+      }
+    },
+    "/v1/meta": {
+      "get": {
+        "operationId": "meta_v1_meta_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Meta",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/moorings": {
+      "get": {
+        "operationId": "list_moorings_v1_moorings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Moorings",
+        "tags": [
+          "moorings"
+        ]
+      },
+      "post": {
+        "operationId": "create_mooring_v1_moorings_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Mooring",
+        "tags": [
+          "moorings"
+        ]
+      }
+    },
+    "/v1/moorings/{mooring_id}": {
+      "delete": {
+        "operationId": "delete_mooring_v1_moorings__mooring_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mooring_id",
+            "required": true,
+            "schema": {
+              "title": "Mooring Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Mooring",
+        "tags": [
+          "moorings"
+        ]
+      },
+      "get": {
+        "operationId": "get_mooring_v1_moorings__mooring_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mooring_id",
+            "required": true,
+            "schema": {
+              "title": "Mooring Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Mooring",
+        "tags": [
+          "moorings"
+        ]
+      },
+      "put": {
+        "operationId": "replace_mooring_v1_moorings__mooring_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mooring_id",
+            "required": true,
+            "schema": {
+              "title": "Mooring Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Replace Mooring",
+        "tags": [
+          "moorings"
+        ]
+      }
+    },
+    "/v1/moorings/{mooring_id}/analyses": {
+      "get": {
+        "operationId": "list_analyses_v1_moorings__mooring_id__analyses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mooring_id",
+            "required": true,
+            "schema": {
+              "title": "Mooring Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Analyses",
+        "tags": [
+          "moorings"
+        ]
+      }
+    }
+  }
+}

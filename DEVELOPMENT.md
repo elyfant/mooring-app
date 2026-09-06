@@ -7,6 +7,7 @@ Local-first: infrastructure (Postgres, Redis, MailHog) runs in Docker; `api/`
 ## Prerequisites
 
 - Python 3.12+
+- Node 20+ / npm
 - Docker + Docker Compose
 - The `submoor` checkout as a sibling of this repo:
   `../mooring-design/submoor` (adjust the path below if yours differs).
@@ -32,16 +33,30 @@ cp .env.example .env
 .venv/bin/python scripts/seed_catalogue.py
 ```
 
+```bash
+# 5. web
+cd ../web
+cp .env.example .env
+npm install
+npm run gen:api             # src/lib/api/schema.d.ts from ../api/openapi.json
+```
+
 ## Run
+
+Two terminals:
 
 ```bash
 cd api
-.venv/bin/uvicorn mooring_api.main:app --reload
+.venv/bin/uvicorn mooring_api.main:app --reload      # http://localhost:8000
+```
+```bash
+cd web
+npm run dev                                          # http://localhost:3000
 ```
 
-- API: <http://localhost:8000>
-- Interactive docs: <http://localhost:8000/docs>
-- `GET /healthz`, `GET /healthz/db`, `GET /v1/meta`
+- API docs: <http://localhost:8000/docs>
+- The web app proxies `/v1` and `/healthz` to the API, so the browser talks to
+  it same-origin (no CORS) — this matches production behind Caddy.
 
 ## Test
 
@@ -49,7 +64,23 @@ cd api
 cd api
 .venv/bin/pytest            # smoke + contract tests (no DB needed)
 .venv/bin/ruff check .
+
+cd ../web
+npm run typecheck
+npm run lint
 ```
+
+## Keeping the API contract in sync
+
+When you change a request/response model in `api/`:
+
+```bash
+cd api  && .venv/bin/python scripts/dump_openapi.py   # -> api/openapi.json
+cd ../web && npm run gen:api                          # -> src/lib/api/schema.d.ts
+npm run typecheck                                     # catches anything the UI used that moved
+```
+
+Commit both generated files. See `docs/architecture.md` §4.4.
 
 ## What works today (skeleton)
 

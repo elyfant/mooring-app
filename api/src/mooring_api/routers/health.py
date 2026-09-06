@@ -5,6 +5,7 @@ from __future__ import annotations
 from importlib.metadata import PackageNotFoundError, version
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -15,6 +16,16 @@ from mooring_api.db import get_db
 router = APIRouter(tags=["health"])
 
 
+class HealthOut(BaseModel):
+    status: str
+
+
+class MetaOut(BaseModel):
+    api_version: str
+    contract_version: str
+    submoor_version: str
+
+
 def _submoor_version() -> str:
     try:
         return version("submoor")
@@ -22,24 +33,24 @@ def _submoor_version() -> str:
         return "unknown"
 
 
-@router.get("/healthz")
-def healthz() -> dict:
-    return {"status": "ok"}
+@router.get("/healthz", response_model=HealthOut)
+def healthz() -> HealthOut:
+    return HealthOut(status="ok")
 
 
-@router.get("/healthz/db")
-def healthz_db(db: Session = Depends(get_db)) -> dict:
+@router.get("/healthz/db", response_model=HealthOut)
+def healthz_db(db: Session = Depends(get_db)) -> HealthOut:
     try:
         db.execute(text("SELECT 1"))
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(503, "database unavailable") from exc
-    return {"status": "ok"}
+    return HealthOut(status="ok")
 
 
-@router.get("/v1/meta")
-def meta() -> dict:
-    return {
-        "api_version": __version__,
-        "contract_version": SCHEMA_VERSION,
-        "submoor_version": _submoor_version(),
-    }
+@router.get("/v1/meta", response_model=MetaOut)
+def meta() -> MetaOut:
+    return MetaOut(
+        api_version=__version__,
+        contract_version=SCHEMA_VERSION,
+        submoor_version=_submoor_version(),
+    )

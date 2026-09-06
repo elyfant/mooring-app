@@ -13,12 +13,13 @@ venv/
 .env.*
 !.env.example
 
-# Node / Next (web/, later)
+# Node / Next
 node_modules/
 .next/
 out/
 dist/
 build/
+*.tsbuildinfo
 
 # Editors / OS
 .vscode/

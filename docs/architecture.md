@@ -136,13 +136,23 @@ mooring-app/
         golden/             # request JSON -> expected response JSON
         test_v1_contract.py
         test_no_unmapped_fields.py
+    scripts/
+      seed_catalogue.py     # -> Alembic data migration later
+      dump_openapi.py       # -> api/openapi.json (committed; the type-chain middle link)
+    openapi.json            # generated; `web/` and CI read it
   web/
     package.json            # single JS package — no workspaces needed
+    next.config.mjs         # proxies /v1 + /healthz to the API in dev (matches Caddy in prod)
+    scripts/gen-api.mjs     # openapi.json -> src/lib/api/schema.d.ts
     src/
-      app/                  # App Router pages
+      app/                  # App Router pages (layout, providers, page)
+      theme/                # MUI theme + AppRouter cache registry
       components/
       lib/
-        api/                # generated client + thin wrappers
+        api/
+          schema.d.ts       # GENERATED (openapi-typescript); committed
+          client.ts         # openapi-fetch client + bearer-token middleware
+          hooks.ts          # TanStack Query wrappers
   docker-compose.yml
   Dockerfile.api
   Dockerfile.web
