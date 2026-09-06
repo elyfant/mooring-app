@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useComponents, useMeta } from "@/lib/api/hooks";
 import { useColorMode } from "@/theme/ThemeRegistry";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
@@ -31,6 +32,7 @@ export default function HomePage() {
 					<Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 600 }}>
 						Mooring Designer
 					</Typography>
+					<AccountMenu />
 					<IconButton onClick={toggle} aria-label="toggle colour mode">
 						{mode === "light" ? <DarkModeIcon /> : <LightModeIcon />}
 					</IconButton>

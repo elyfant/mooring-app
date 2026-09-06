@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6381/0"
 
     # --- auth ----------------------------------------------------------
-    jwt_secret: str = "dev-only-change-me"
+    jwt_secret: str = "dev-secret-not-for-production-change-me-please"
     jwt_algorithm: str = "HS256"
     jwt_expires_minutes: int = 60 * 24 * 7
     email_verify_ttl_hours: int = 24

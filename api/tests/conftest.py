@@ -1,10 +1,17 @@
 from __future__ import annotations
 
 import copy
+import os
+from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
 
+from mooring_api.db import get_db
+from mooring_api.db import models as _models  # noqa: F401 — registers tables
+from mooring_api.db.base import Base
 from mooring_api.main import app
 
 # A small but realistic single-point sub-surface mooring that solves cleanly.
@@ -42,6 +49,17 @@ _ROVER_REQUEST: dict = {
 }
 
 
+@pytest.fixture(autouse=True)
+def _no_rate_limit():
+    """Rate-limit state is process-global (in-memory) and would bleed across
+    tests; turn it off so tests can hammer the auth endpoints."""
+    from mooring_api.ratelimit import limiter
+
+    prev, limiter.enabled = limiter.enabled, False
+    yield
+    limiter.enabled = prev
+
+
 @pytest.fixture
 def client() -> TestClient:
     return TestClient(app)
@@ -50,3 +68,67 @@ def client() -> TestClient:
 @pytest.fixture
 def rover_request() -> dict:
     return copy.deepcopy(_ROVER_REQUEST)
+
+
+# --------------------------------------------------------------------------- #
+# database-backed fixtures (auth tests etc.)
+#
+# These need a real Postgres — SQLite doesn't carry tz-aware timestamps or
+# JSONB. Point TEST_DATABASE_URL at any Postgres (defaults to the local dev DB);
+# every test runs inside a transaction that is rolled back, so nothing persists.
+# Tests skip cleanly when no database is reachable.
+# --------------------------------------------------------------------------- #
+
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL",
+    "postgresql+psycopg://mooring:mooring@localhost:5434/mooring",
+)
+
+
+@pytest.fixture(scope="session")
+def _engine():
+    engine = create_engine(TEST_DATABASE_URL, connect_args={"connect_timeout": 3})
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception as exc:  # noqa: BLE001
+        pytest.skip(f"no test database at {TEST_DATABASE_URL}: {exc}")
+    Base.metadata.create_all(engine)  # no-op if migrations already ran
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db(_engine) -> Iterator[Session]:
+    connection = _engine.connect()
+    outer = connection.begin()
+    session = Session(bind=connection, join_transaction_mode="create_savepoint")
+    try:
+        yield session
+    finally:
+        session.close()
+        outer.rollback()
+        connection.close()
+
+
+@pytest.fixture
+def db_client(db: Session) -> Iterator[TestClient]:
+    def _override_get_db() -> Iterator[Session]:
+        yield db
+
+    app.dependency_overrides[get_db] = _override_get_db
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def outbox(monkeypatch) -> list[dict]:
+    """Capture outgoing email instead of sending it."""
+    sent: list[dict] = []
+
+    async def _fake_send(to: str, subject: str, html: str) -> None:
+        sent.append({"to": to, "subject": subject, "html": html})
+
+    monkeypatch.setattr("mooring_api.auth.email.send_mail", _fake_send)
+    return sent

@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+import logging
 from email.message import EmailMessage
 
 import aiosmtplib
 
 from mooring_api.config import settings
 
+log = logging.getLogger("mooring_api.email")
+
 
 async def send_mail(to: str, subject: str, html: str) -> None:
+    """Send one email. A delivery failure is logged, not raised — the caller has
+    already committed the token, and the user can trigger a resend. (Move to a
+    retrying background queue if volume ever makes this matter — architecture
+    §6.2.)"""
     msg = EmailMessage()
     msg["From"] = settings.mail_from
     msg["To"] = to
@@ -17,14 +24,17 @@ async def send_mail(to: str, subject: str, html: str) -> None:
     msg.set_content("This message requires an HTML-capable email client.")
     msg.add_alternative(html, subtype="html")
 
-    await aiosmtplib.send(
-        msg,
-        hostname=settings.smtp_host,
-        port=settings.smtp_port,
-        username=settings.smtp_user or None,
-        password=settings.smtp_password or None,
-        start_tls=settings.smtp_starttls,
-    )
+    try:
+        await aiosmtplib.send(
+            msg,
+            hostname=settings.smtp_host,
+            port=settings.smtp_port,
+            username=settings.smtp_user or None,
+            password=settings.smtp_password or None,
+            start_tls=settings.smtp_starttls,
+        )
+    except (aiosmtplib.SMTPException, OSError):
+        log.warning("could not send %r email to %s", subject, to, exc_info=True)
 
 
 async def send_verification_email(to: str, raw_token: str) -> None:

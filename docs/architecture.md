@@ -855,9 +855,15 @@ Backups: `pg_dump` of the mooring DB on its own cron, separate from OGDB's.
    Criteria / Warnings / Errors, with counts, Errors auto-focus on failure);
    `SolvedSchematic` SVG from `result.geometry`; a "design changed" stale banner
    → "Re-run analysis" replaces results in place.
-7. **Auth** — `users` + `user_tokens` tables; JWT; self-service register →
-   email verify → login; resend + password reset; `slowapi`/Redis rate limits;
-   `mailhog` in the dev compose. See §6.
+7. **Auth** ✅ — `auth/router.py` implements register → resend-verification →
+   verify → login → me and forgot → reset (all enumeration-safe: same 202
+   whichever); `_issue_token`/`_consume_token` over `user_tokens` (single-use,
+   prior tokens invalidated on re-issue); `slowapi` limits on the write
+   endpoints. Web: `AuthProvider` (token in localStorage, mirrored to React
+   state) + `useAuth`/`use{Register,Verify,Forgot,Reset,ResendVerification}`
+   hooks; `/register` `/login` `/verify` `/forgot` `/reset` pages; `AccountMenu`
+   in both headers (sign-in / account + unverified chip + resend / sign-out).
+   `test_auth.py` (9 tests, Postgres-backed, transaction-rolled-back).
 8. **Save / load** — transactional `PUT /v1/moorings/{id}`, analysis snapshot on
    save, design list.
 9. **Add-component form** — `POST /v1/components`.

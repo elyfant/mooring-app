@@ -29,3 +29,7 @@ build/
 # Local data
 *.dump
 *.sqlite
+
+# Next auto-generates this on every dev/build (and Next 15.5 adds a
+# .next/types reference that dangles before the first build)
+next-env.d.ts

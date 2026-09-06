@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountMenu } from "@/components/auth/AccountMenu";
 import { AddCustomElementDialog } from "@/components/builder/AddCustomElementDialog";
 import { AnalysisResults } from "@/components/builder/AnalysisResults";
 import { ClampOnList } from "@/components/builder/ClampOnList";
@@ -79,6 +80,7 @@ export default function BuilderPage() {
 					<Typography variant="h6" sx={{ flexGrow: 1, fontWeight: 600 }}>
 						Mooring Designer
 					</Typography>
+					<AccountMenu />
 					<Tooltip title="Clear the builder">
 						<IconButton
 							onClick={() => {

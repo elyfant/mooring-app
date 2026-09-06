@@ -39,6 +39,7 @@ cd ../web
 cp .env.example .env
 npm install
 npm run gen:api             # src/lib/api/schema.d.ts from ../api/openapi.json
+npm run build               # once, to generate next-env.d.ts / .next/types
 ```
 
 ## Run
@@ -82,20 +83,27 @@ npm run typecheck                                     # catches anything the UI 
 
 Commit both generated files. See `docs/architecture.md` §4.4.
 
-## What works today (skeleton)
+## What works today
 
 | Endpoint | State |
 |---|---|
 | `GET /healthz`, `/healthz/db`, `/v1/meta` | working |
-| `POST /v1/auth/register` → email → `GET /v1/auth/verify` → `POST /v1/auth/login` → `GET /v1/auth/me` | working (check MailHog for the link) |
+| Auth: `register` → `resend-verification` → `verify` → `login` → `me`; `forgot` → `reset` | working (check the MailHog inbox at <http://localhost:8025> for the links) |
 | `GET /v1/components` | working (shared + your own) |
-| `POST /v1/analyse` | working — static and time-series quasi-static analysis via `submoor` (phase 3) |
-| everything else | `501` with a pointer to the architecture section / build phase |
+| `POST /v1/analyse` | working — static and time-series quasi-static analysis via `submoor` |
+| `POST/PATCH/DELETE /v1/components`, all `/v1/moorings` | `501` (phases 8–9) |
 
-Web: `/` landing + `/design/new` mooring builder — build a mooring from the
-catalogue or custom elements, set the environment, **Run analysis** → five
-results tabs (Summary / Elements / Criteria / Warnings / Errors) + a solved-shape
-schematic; edit and re-run replaces results in place (phases 5–6).
+Web: `/` landing + `/design/new` mooring builder (build → **Run analysis** → five
+results tabs + solved-shape schematic, edit/re-run in place) + auth pages
+(`/register`, `/login`, `/verify`, `/forgot`, `/reset`) with an account menu in
+the header.
+
+### Auth tests
+
+`api/tests/test_auth.py` needs a Postgres. `docker compose up -d db` makes them
+run against the local dev DB (inside a rolled-back transaction — nothing
+persists); without a DB they skip. Point `TEST_DATABASE_URL` elsewhere to
+override.
 
 ## Migrations
 
