@@ -150,23 +150,28 @@ class Mooring(Base):
 
 
 class MooringElement(Base):
-    """One component placed in a design. References the catalogue by FK; only
-    per-instance overrides (cut length, clamp-on height) are stored here."""
+    """One component placed in a design.
+
+    `spec` is the fully-resolved element as the builder produced it (name, kind,
+    buoyancy, deployed length, drag, ..., plus `height_m` for a clamp-on) — so a
+    design round-trips exactly, including elements the user typed in that are not
+    in the catalogue. `component_id` is provenance only ("this came from
+    `niwa:120`"): nullable, and never rewrites `spec`.
+    """
 
     __tablename__ = "mooring_elements"
-    __table_args__ = (UniqueConstraint("mooring_id", "position"),)
+    __table_args__ = (UniqueConstraint("mooring_id", "role", "position"),)
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     mooring_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("moorings.id", ondelete="CASCADE")
     )
-    position: Mapped[int] = mapped_column(Integer)  # 0 = top float ... last = anchor
-    component_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("mooring_components.id", ondelete="RESTRICT")
-    )
+    position: Mapped[int] = mapped_column(Integer)  # order within its role
     role: Mapped[str] = mapped_column(Text)  # 'inline' | 'clampon'
-    length_override_m: Mapped[float | None] = mapped_column(Double)
-    height_m: Mapped[float | None] = mapped_column(Double)  # for clampons
+    component_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("mooring_components.id", ondelete="SET NULL")
+    )
+    spec: Mapped[dict] = mapped_column(JSONB)
     notes: Mapped[str | None] = mapped_column(Text)
 
     mooring: Mapped[Mooring] = relationship(back_populates="elements")

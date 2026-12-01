@@ -136,6 +136,84 @@
         "title": "AnalyseResponse",
         "type": "object"
       },
+      "AnalysisOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passed"
+          },
+          "request_snapshot": {
+            "additionalProperties": true,
+            "title": "Request Snapshot",
+            "type": "object"
+          },
+          "response_snapshot": {
+            "additionalProperties": true,
+            "title": "Response Snapshot",
+            "type": "object"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "submoor_version": {
+            "title": "Submoor Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "schema_version",
+          "submoor_version",
+          "passed",
+          "created_at",
+          "request_snapshot",
+          "response_snapshot"
+        ],
+        "title": "AnalysisOut",
+        "type": "object"
+      },
+      "AnalysisSnapshotIn": {
+        "properties": {
+          "request": {
+            "additionalProperties": true,
+            "title": "Request",
+            "type": "object"
+          },
+          "response": {
+            "additionalProperties": true,
+            "title": "Response",
+            "type": "object"
+          }
+        },
+        "required": [
+          "request",
+          "response"
+        ],
+        "title": "AnalysisSnapshotIn",
+        "type": "object"
+      },
       "AnchorResult": {
         "properties": {
           "horizontal_load_kg": {
@@ -177,6 +255,87 @@
           "safe_dry_concrete_mass_kg"
         ],
         "title": "AnchorResult",
+        "type": "object"
+      },
+      "ClampOnIn": {
+        "properties": {
+          "breaking_load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breaking Load Kg"
+          },
+          "buoyancy_kg": {
+            "title": "Buoyancy Kg",
+            "type": "number"
+          },
+          "component_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Component Ref"
+          },
+          "diameter_m": {
+            "default": 0.0,
+            "title": "Diameter M",
+            "type": "number"
+          },
+          "drag": {
+            "default": 1.3,
+            "title": "Drag",
+            "type": "number"
+          },
+          "height_m": {
+            "title": "Height M",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "length_m": {
+            "title": "Length M",
+            "type": "number"
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "width_m": {
+            "default": 0.0,
+            "title": "Width M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "buoyancy_kg",
+          "length_m",
+          "height_m"
+        ],
+        "title": "ClampOnIn",
         "type": "object"
       },
       "ClampOnResult": {
@@ -592,6 +751,34 @@
         "title": "CriterionCheck",
         "type": "object"
       },
+      "CurrentPointIn": {
+        "properties": {
+          "u_ms": {
+            "default": 0.0,
+            "title": "U Ms",
+            "type": "number"
+          },
+          "v_ms": {
+            "default": 0.0,
+            "title": "V Ms",
+            "type": "number"
+          },
+          "w_ms": {
+            "default": 0.0,
+            "title": "W Ms",
+            "type": "number"
+          },
+          "z_m": {
+            "title": "Z M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "z_m"
+        ],
+        "title": "CurrentPointIn",
+        "type": "object"
+      },
       "Diagnostic": {
         "properties": {
           "code": {
@@ -623,6 +810,82 @@
           "message"
         ],
         "title": "Diagnostic",
+        "type": "object"
+      },
+      "ElementIn": {
+        "properties": {
+          "breaking_load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breaking Load Kg"
+          },
+          "buoyancy_kg": {
+            "title": "Buoyancy Kg",
+            "type": "number"
+          },
+          "component_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Component Ref"
+          },
+          "diameter_m": {
+            "default": 0.0,
+            "title": "Diameter M",
+            "type": "number"
+          },
+          "drag": {
+            "default": 1.3,
+            "title": "Drag",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "length_m": {
+            "title": "Length M",
+            "type": "number"
+          },
+          "material": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "width_m": {
+            "default": 0.0,
+            "title": "Width M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "buoyancy_kg",
+          "length_m"
+        ],
+        "title": "ElementIn",
         "type": "object"
       },
       "ElementResult": {
@@ -1009,6 +1272,158 @@
         "title": "MetaOut",
         "type": "object"
       },
+      "MooringIn": {
+        "properties": {
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisSnapshotIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "clampons": {
+            "items": {
+              "$ref": "#/components/schemas/ClampOnIn"
+            },
+            "maxItems": 200,
+            "title": "Clampons",
+            "type": "array"
+          },
+          "current": {
+            "items": {
+              "$ref": "#/components/schemas/CurrentPointIn"
+            },
+            "maxItems": 5000,
+            "title": "Current",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/ElementIn"
+            },
+            "maxItems": 200,
+            "title": "Elements",
+            "type": "array"
+          },
+          "name": {
+            "default": "Untitled mooring",
+            "title": "Name",
+            "type": "string"
+          },
+          "seabed_type": {
+            "default": "unknown",
+            "title": "Seabed Type",
+            "type": "string"
+          },
+          "water_depth_m": {
+            "exclusiveMinimum": 0.0,
+            "title": "Water Depth M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "water_depth_m"
+        ],
+        "title": "MooringIn",
+        "type": "object"
+      },
+      "MooringOut": {
+        "properties": {
+          "clampons": {
+            "items": {
+              "$ref": "#/components/schemas/ClampOnIn"
+            },
+            "title": "Clampons",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current": {
+            "items": {
+              "$ref": "#/components/schemas/CurrentPointIn"
+            },
+            "title": "Current",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "elements": {
+            "items": {
+              "$ref": "#/components/schemas/ElementIn"
+            },
+            "title": "Elements",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seabed_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seabed Type"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "water_depth_m": {
+            "title": "Water Depth M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "water_depth_m",
+          "seabed_type",
+          "elements",
+          "clampons",
+          "current",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "MooringOut",
+        "type": "object"
+      },
       "MooringSpec": {
         "properties": {
           "clampons": {
@@ -1048,6 +1463,89 @@
           "elements"
         ],
         "title": "MooringSpec",
+        "type": "object"
+      },
+      "MooringSummaryOut": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "element_count": {
+            "title": "Element Count",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_analysis_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Analysis At"
+          },
+          "last_analysis_passed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Analysis Passed"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seabed_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seabed Type"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "water_depth_m": {
+            "title": "Water Depth M",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "water_depth_m",
+          "seabed_type",
+          "element_count",
+          "updated_at",
+          "last_analysis_at",
+          "last_analysis_passed"
+        ],
+        "title": "MooringSummaryOut",
         "type": "object"
       },
       "RegisterIn": {
@@ -1839,7 +2337,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MooringSummaryOut"
+                  },
+                  "title": "Response List Moorings V1 Moorings Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -1857,14 +2361,36 @@
       },
       "post": {
         "operationId": "create_mooring_v1_moorings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MooringIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MooringOut"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -1934,7 +2460,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MooringOut"
+                }
               }
             },
             "description": "Successful Response"
@@ -1973,11 +2501,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MooringIn"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/MooringOut"
+                }
               }
             },
             "description": "Successful Response"
@@ -2022,7 +2562,13 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnalysisOut"
+                  },
+                  "title": "Response List Analyses V1 Moorings  Mooring Id  Analyses Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"

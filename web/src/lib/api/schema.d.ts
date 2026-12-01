@@ -330,6 +330,43 @@ export interface components {
             /** Warnings */
             warnings?: components["schemas"]["Diagnostic"][];
         };
+        /** AnalysisOut */
+        AnalysisOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Kind */
+            kind: string;
+            /** Passed */
+            passed: boolean | null;
+            /** Request Snapshot */
+            request_snapshot: {
+                [key: string]: unknown;
+            };
+            /** Response Snapshot */
+            response_snapshot: {
+                [key: string]: unknown;
+            };
+            /** Schema Version */
+            schema_version: string;
+            /** Submoor Version */
+            submoor_version: string;
+        };
+        /** AnalysisSnapshotIn */
+        AnalysisSnapshotIn: {
+            /** Request */
+            request: {
+                [key: string]: unknown;
+            };
+            /** Response */
+            response: {
+                [key: string]: unknown;
+            };
+        };
         /** AnchorResult */
         AnchorResult: {
             /** Horizontal Load Kg */
@@ -346,6 +383,40 @@ export interface components {
             vertical_load_kg: number;
             /** Weight On Bottom Kg */
             weight_on_bottom_kg: number;
+        };
+        /** ClampOnIn */
+        ClampOnIn: {
+            /** Breaking Load Kg */
+            breaking_load_kg?: number | null;
+            /** Buoyancy Kg */
+            buoyancy_kg: number;
+            /** Component Ref */
+            component_ref?: string | null;
+            /**
+             * Diameter M
+             * @default 0
+             */
+            diameter_m: number;
+            /**
+             * Drag
+             * @default 1.3
+             */
+            drag: number;
+            /** Height M */
+            height_m: number;
+            /** Kind */
+            kind: string;
+            /** Length M */
+            length_m: number;
+            /** Material */
+            material?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Width M
+             * @default 0
+             */
+            width_m: number;
         };
         /** ClampOnResult */
         ClampOnResult: {
@@ -473,6 +544,26 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** CurrentPointIn */
+        CurrentPointIn: {
+            /**
+             * U Ms
+             * @default 0
+             */
+            u_ms: number;
+            /**
+             * V Ms
+             * @default 0
+             */
+            v_ms: number;
+            /**
+             * W Ms
+             * @default 0
+             */
+            w_ms: number;
+            /** Z M */
+            z_m: number;
+        };
         /** Diagnostic */
         Diagnostic: {
             /** Code */
@@ -482,6 +573,38 @@ export interface components {
             /** Message */
             message: string;
             severity: components["schemas"]["Severity"];
+        };
+        /** ElementIn */
+        ElementIn: {
+            /** Breaking Load Kg */
+            breaking_load_kg?: number | null;
+            /** Buoyancy Kg */
+            buoyancy_kg: number;
+            /** Component Ref */
+            component_ref?: string | null;
+            /**
+             * Diameter M
+             * @default 0
+             */
+            diameter_m: number;
+            /**
+             * Drag
+             * @default 1.3
+             */
+            drag: number;
+            /** Kind */
+            kind: string;
+            /** Length M */
+            length_m: number;
+            /** Material */
+            material?: number | null;
+            /** Name */
+            name: string;
+            /**
+             * Width M
+             * @default 0
+             */
+            width_m: number;
         };
         /** ElementResult */
         ElementResult: {
@@ -635,6 +758,59 @@ export interface components {
             /** Submoor Version */
             submoor_version: string;
         };
+        /** MooringIn */
+        MooringIn: {
+            analysis?: components["schemas"]["AnalysisSnapshotIn"] | null;
+            /** Clampons */
+            clampons?: components["schemas"]["ClampOnIn"][];
+            /** Current */
+            current?: components["schemas"]["CurrentPointIn"][];
+            /** Description */
+            description?: string | null;
+            /** Elements */
+            elements?: components["schemas"]["ElementIn"][];
+            /**
+             * Name
+             * @default Untitled mooring
+             */
+            name: string;
+            /**
+             * Seabed Type
+             * @default unknown
+             */
+            seabed_type: string;
+            /** Water Depth M */
+            water_depth_m: number;
+        };
+        /** MooringOut */
+        MooringOut: {
+            /** Clampons */
+            clampons: components["schemas"]["ClampOnIn"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Current */
+            current: components["schemas"]["CurrentPointIn"][];
+            /** Description */
+            description: string | null;
+            /** Elements */
+            elements: components["schemas"]["ElementIn"][];
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Seabed Type */
+            seabed_type: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Water Depth M */
+            water_depth_m: number;
+        };
         /** MooringSpec */
         MooringSpec: {
             /** Clampons */
@@ -648,6 +824,30 @@ export interface components {
             name: string;
             /** @default unknown */
             seabed_type: components["schemas"]["SeabedType"];
+            /** Water Depth M */
+            water_depth_m: number;
+        };
+        /** MooringSummaryOut */
+        MooringSummaryOut: {
+            /** Description */
+            description: string | null;
+            /** Element Count */
+            element_count: number;
+            /** Id */
+            id: number;
+            /** Last Analysis At */
+            last_analysis_at: string | null;
+            /** Last Analysis Passed */
+            last_analysis_passed: boolean | null;
+            /** Name */
+            name: string;
+            /** Seabed Type */
+            seabed_type: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
             /** Water Depth M */
             water_depth_m: number;
         };
@@ -1190,7 +1390,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["MooringSummaryOut"][];
                 };
             };
         };
@@ -1202,7 +1402,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MooringIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             201: {
@@ -1210,7 +1414,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["MooringOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1232,7 +1445,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["MooringOut"];
                 };
             };
             /** @description Validation Error */
@@ -1255,7 +1468,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MooringIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -1263,7 +1480,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["MooringOut"];
                 };
             };
             /** @description Validation Error */
@@ -1323,7 +1540,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AnalysisOut"][];
                 };
             };
             /** @description Validation Error */
