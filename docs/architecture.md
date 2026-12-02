@@ -480,7 +480,7 @@ email. On use: look up by hash, check `expires_at` / `consumed_at`, set
 
 ```
 id                bigserial PK
-slug              text unique not null     -- namespaced: 'niwa:3', 'uib:2024-glass-float'
+slug              text unique not null     -- namespaced by data source: 'niwa:3', 'rbr:brevio3-plastic'
 name              text not null            -- NOT unique (source data reuses names for variants)
 short_name        text
 kind              text not null            -- float | line | fastener | instrument | release | anchor | misc

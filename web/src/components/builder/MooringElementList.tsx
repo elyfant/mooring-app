@@ -1,6 +1,6 @@
 "use client";
 
-import { kindMeta } from "@/lib/builder/kinds";
+import { functionalColor, kindMeta } from "@/lib/builder/kinds";
 import type { BuilderAction } from "@/lib/builder/state";
 import type { BuilderElement } from "@/lib/builder/types";
 import {
@@ -21,6 +21,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
+import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import {
 	Box,
 	Chip,
@@ -31,6 +32,7 @@ import {
 	TextField,
 	Typography,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { ElementGlyph } from "./ElementGlyph";
 
 function Row({
@@ -38,11 +40,13 @@ function Row({
 	position,
 	total,
 	dispatch,
+	onEdit,
 }: {
 	element: BuilderElement;
 	position: number;
 	total: number;
 	dispatch: (a: BuilderAction) => void;
+	onEdit: (element: BuilderElement) => void;
 }) {
 	const {
 		attributes,
@@ -55,6 +59,7 @@ function Row({
 
 	const anchorHint =
 		position === 0 ? "top" : position === total - 1 ? "anchor" : null;
+	const shade = functionalColor(element.kind, element.buoyancyKg);
 
 	return (
 		<Paper
@@ -65,7 +70,13 @@ function Row({
 				transition,
 				opacity: isDragging ? 0.5 : 1,
 			}}
-			sx={{ p: 1, display: "flex", alignItems: "center", gap: 1 }}
+			sx={{
+				p: 1,
+				display: "flex",
+				alignItems: "center",
+				gap: 1,
+				bgcolor: shade ? alpha(shade, 0.12) : undefined,
+			}}
 		>
 			<IconButton
 				size="small"
@@ -121,6 +132,14 @@ function Row({
 
 			<IconButton
 				size="small"
+				aria-label="edit"
+				onClick={() => onEdit(element)}
+			>
+				<EditOutlinedIcon fontSize="small" />
+			</IconButton>
+
+			<IconButton
+				size="small"
 				aria-label="remove"
 				onClick={() => dispatch({ type: "removeElement", uid: element.uid })}
 			>
@@ -133,9 +152,11 @@ function Row({
 export function MooringElementList({
 	elements,
 	dispatch,
+	onEdit,
 }: {
 	elements: BuilderElement[];
 	dispatch: (a: BuilderAction) => void;
+	onEdit: (element: BuilderElement) => void;
 }) {
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -187,6 +208,7 @@ export function MooringElementList({
 							position={i}
 							total={elements.length}
 							dispatch={dispatch}
+							onEdit={onEdit}
 						/>
 					))}
 				</Stack>

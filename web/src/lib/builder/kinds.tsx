@@ -71,6 +71,37 @@ export function kindMeta(kind: string): KindMeta {
 	return KIND_META[kind as Kind] ?? KIND_META.misc;
 }
 
+// --------------------------------------------------------------------------- //
+// row shading — a different colour channel from the glyphs above: this one
+// groups by what the component DOES for the mooring (flotation / sensing /
+// anchoring / tension), not by catalogue kind, so it's a plain lookup rather
+// than reusing KIND_META's colours.
+// --------------------------------------------------------------------------- //
+
+const FUNCTIONAL_COLOR = {
+	flotation: "#f59e0b", // orange
+	instrument: "#16a34a", // green
+	anchor: "#6b7280", // gray
+	line: "#3b82f6", // blue
+	release: "#dc2626", // red
+} as const;
+
+/**
+ * The shading colour for a placed element's row, or null for kinds with no
+ * assigned colour (fastener / misc, unless they're net buoyant).
+ * Positive buoyancy (it's doing flotation's job) wins over kind — e.g. a
+ * "float" is always orange, but so is anything else with buoyancyKg > 0,
+ * including an acoustic release that happens to be net buoyant.
+ */
+export function functionalColor(kind: Kind, buoyancyKg: number): string | null {
+	if (buoyancyKg > 0 || kind === "float") return FUNCTIONAL_COLOR.flotation;
+	if (kind === "instrument") return FUNCTIONAL_COLOR.instrument;
+	if (kind === "anchor") return FUNCTIONAL_COLOR.anchor;
+	if (kind === "line") return FUNCTIONAL_COLOR.line;
+	if (kind === "release") return FUNCTIONAL_COLOR.release;
+	return null;
+}
+
 export const KIND_ORDER: Kind[] = [
 	"float",
 	"instrument",

@@ -14,6 +14,7 @@ import {
 	TextField,
 	ToggleButton,
 	ToggleButtonGroup,
+	Typography,
 } from "@mui/material";
 import { useState } from "react";
 
@@ -21,30 +22,47 @@ type Role = "inline" | "clampon";
 
 const num = (v: string) => (v === "" ? 0 : Number(v));
 
-export function AddCustomElementDialog({
+/** Add a new custom element, or edit the physical spec of one already in the
+ * mooring (including a catalogue-sourced one — its component_ref is kept). */
+export function ElementFormDialog({
 	open,
+	mode,
+	initial,
+	initialRole,
 	onClose,
-	onAdd,
+	onSubmit,
 }: {
 	open: boolean;
+	mode: "add" | "edit";
+	initial?: BuilderElement | BuilderClampOn;
+	initialRole?: Role;
 	onClose: () => void;
-	onAdd: (item: BuilderElement | BuilderClampOn, role: Role) => void;
+	onSubmit: (item: BuilderElement | BuilderClampOn, role: Role) => void;
 }) {
-	const [role, setRole] = useState<Role>("inline");
-	const [name, setName] = useState("");
-	const [kind, setKind] = useState<Kind>("instrument");
-	const [buoyancyKg, setBuoyancyKg] = useState("0");
-	const [lengthM, setLengthM] = useState("1");
-	const [heightM, setHeightM] = useState("50");
-	const [widthM, setWidthM] = useState("0");
-	const [diameterM, setDiameterM] = useState("0");
-	const [drag, setDrag] = useState("1.3");
-	const [breakingLoadKg, setBreakingLoadKg] = useState("");
+	const fixedRole = mode === "edit" ? (initialRole ?? "inline") : undefined;
+	const [role, setRole] = useState<Role>(fixedRole ?? "inline");
+	const [name, setName] = useState(initial?.name ?? "");
+	const [kind, setKind] = useState<Kind>(initial?.kind ?? "instrument");
+	const [buoyancyKg, setBuoyancyKg] = useState(
+		String(initial?.buoyancyKg ?? 0),
+	);
+	const [lengthM, setLengthM] = useState(String(initial?.lengthM ?? 1));
+	const [heightM, setHeightM] = useState(
+		String((initial as BuilderClampOn | undefined)?.heightM ?? 50),
+	);
+	const [widthM, setWidthM] = useState(String(initial?.widthM ?? 0));
+	const [diameterM, setDiameterM] = useState(String(initial?.diameterM ?? 0));
+	const [drag, setDrag] = useState(String(initial?.drag ?? 1.3));
+	const [breakingLoadKg, setBreakingLoadKg] = useState(
+		initial?.breakingLoadKg != null ? String(initial.breakingLoadKg) : "",
+	);
+
+	const effectiveRole = fixedRole ?? role;
 
 	const submit = () => {
 		const base: BuilderElement = {
-			uid: uid(),
-			componentRef: null,
+			uid: initial?.uid ?? uid(),
+			componentRef: initial?.componentRef ?? null,
 			name: name.trim() || `custom ${kindMeta(kind).label.toLowerCase()}`,
 			kind,
 			buoyancyKg: num(buoyancyKg),
@@ -52,22 +70,34 @@ export function AddCustomElementDialog({
 			widthM: num(widthM),
 			diameterM: num(diameterM),
 			drag: num(drag),
-			material: null,
+			material: initial?.material ?? null,
 			breakingLoadKg: breakingLoadKg === "" ? null : num(breakingLoadKg),
 		};
-		onAdd(role === "clampon" ? { ...base, heightM: num(heightM) } : base, role);
+		onSubmit(
+			effectiveRole === "clampon" ? { ...base, heightM: num(heightM) } : base,
+			effectiveRole,
+		);
 		onClose();
 	};
 
 	return (
 		<Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
-			<DialogTitle>Add a custom element</DialogTitle>
+			<DialogTitle>
+				{mode === "edit" ? "Edit element" : "Add a custom element"}
+			</DialogTitle>
 			<DialogContent>
 				<Stack spacing={2} sx={{ pt: 1 }}>
+					{mode === "edit" && initial?.componentRef && (
+						<Typography variant="caption" color="text.secondary">
+							From catalogue: {initial.componentRef}
+						</Typography>
+					)}
+
 					<ToggleButtonGroup
 						exclusive
 						size="small"
-						value={role}
+						value={effectiveRole}
+						disabled={mode === "edit"}
 						onChange={(_, v) => v && setRole(v)}
 					>
 						<ToggleButton value="inline">In-line</ToggleButton>
@@ -103,7 +133,7 @@ export function AddCustomElementDialog({
 							value={buoyancyKg}
 							onChange={(e) => setBuoyancyKg(e.target.value)}
 						/>
-						{role === "clampon" ? (
+						{effectiveRole === "clampon" ? (
 							<TextField
 								label="Height (m)"
 								helperText="above sea bed"
@@ -161,7 +191,7 @@ export function AddCustomElementDialog({
 			<DialogActions>
 				<Button onClick={onClose}>Cancel</Button>
 				<Button variant="contained" onClick={submit}>
-					Add
+					{mode === "edit" ? "Save" : "Add"}
 				</Button>
 			</DialogActions>
 		</Dialog>

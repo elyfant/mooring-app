@@ -48,13 +48,14 @@ export function ComponentPalette({
 	}, [data, q]);
 
 	return (
-		<Stack spacing={1.5} sx={{ height: "100%" }}>
+		<Stack spacing={1.5} sx={{ height: "100%", minWidth: 0, width: "100%" }}>
 			<Typography variant="overline" color="text.secondary">
 				Component catalogue
 			</Typography>
 
 			<TextField
 				size="small"
+				fullWidth
 				placeholder="Search components…"
 				value={q}
 				onChange={(e) => setQ(e.target.value)}
@@ -72,8 +73,10 @@ export function ComponentPalette({
 			<Button
 				variant="outlined"
 				size="small"
+				fullWidth
 				startIcon={<AddIcon />}
 				onClick={onAddCustom}
+				sx={{ justifyContent: "flex-start" }}
 			>
 				Add a custom element
 			</Button>
