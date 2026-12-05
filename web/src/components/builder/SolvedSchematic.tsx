@@ -1,11 +1,12 @@
 "use client";
 
 import type { AnalyseResponse } from "@/lib/builder/types";
+import { useMeasuredSize } from "@/lib/hooks/useMeasuredSize";
 import { Box, Paper, Tooltip, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 
 const W = 280;
-const H = 400;
+const MIN_H = 400;
 const AXIS_W = 34; // left-most column: depth-axis labels
 const PAD_X = 26;
 const PAD_TOP = 18;
@@ -90,8 +91,13 @@ function MarkerTooltip({
 	);
 }
 
-export function SolvedSchematic({ result }: { result: AnalyseResponse }) {
+export function SolvedSchematic({
+	result,
+}: {
+	result: AnalyseResponse;
+}) {
 	const theme = useTheme();
+	const { ref: boxRef, size } = useMeasuredSize<HTMLDivElement>();
 	const g = result.geometry;
 	const s = result.summary;
 
@@ -112,6 +118,11 @@ export function SolvedSchematic({ result }: { result: AnalyseResponse }) {
 	const xs = g.node_x;
 	const zs = g.node_z;
 	const xMax = Math.max(0.5, ...xs.map((x) => Math.abs(x))) * 1.2;
+
+	// stretch the viewBox to whatever's actually available in the panel
+	// (measured live), falling back to the design minimum before that lands
+	const measuredH = size.width > 0 ? (size.height * W) / size.width : 0;
+	const H = Math.max(MIN_H, measuredH);
 
 	const plotW = (W - AXIS_W) / 2 - PAD_X;
 	const plotH = H - PAD_TOP - PAD_BOT;
@@ -193,7 +204,7 @@ export function SolvedSchematic({ result }: { result: AnalyseResponse }) {
 				solved mooring shape under the current
 			</Typography>
 
-			<Box sx={{ height: 560, overflowY: "auto" }}>
+			<Box ref={boxRef} sx={{ flex: 1, minHeight: 400, overflowY: "auto" }}>
 				<Box
 					component="svg"
 					viewBox={`0 0 ${W} ${H}`}

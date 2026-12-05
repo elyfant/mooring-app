@@ -21,6 +21,7 @@ import {
 	TableHead,
 	TableRow,
 	Tabs,
+	Tooltip,
 	Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
@@ -32,8 +33,16 @@ type CriterionCheck = components["schemas"]["CriterionCheck"];
 const n1 = (x: number) => x.toFixed(1);
 const n2 = (x: number) => x.toFixed(2);
 
-function Stat({ label, value }: { label: string; value: string }) {
-	return (
+function Stat({
+	label,
+	value,
+	hint,
+}: {
+	label: string;
+	value: string;
+	hint?: string;
+}) {
+	const body = (
 		<Box>
 			<Typography variant="caption" color="text.secondary" display="block">
 				{label}
@@ -42,6 +51,13 @@ function Stat({ label, value }: { label: string; value: string }) {
 				{value}
 			</Typography>
 		</Box>
+	);
+	return hint ? (
+		<Tooltip title={hint} arrow>
+			{body}
+		</Tooltip>
+	) : (
+		body
 	);
 }
 
@@ -63,21 +79,28 @@ function SummaryPane({ result }: { result: AnalyseResponse }) {
 				gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
 			}}
 		>
-			<Stat label="Mooring length" value={`${n2(s.mooring_length_m)} m`} />
-			<Stat label="Water depth" value={`${n1(s.water_depth_m)} m`} />
 			<Stat
-				label="Reserve buoyancy (above anchor)"
-				value={`${n1(s.net_buoyancy_kg)} kg`}
+				label="Mooring length"
+				value={`${n2(s.mooring_length_m)} m`}
+				hint="every in-line element's own nominal length added up"
 			/>
 			<Stat
-				label="Top-float height"
-				value={`${n2(s.top_float_height_m)} m  (rest ${n2(
-					s.top_float_height_neutral_m,
-				)} m)`}
+				label="Top-float rest height"
+				value={`${n2(s.top_float_height_neutral_m)} m`}
+				hint="the solver's static/zero-current result — it runs the full quasi-static solve with the current set to zero."
+			/>
+			<Stat
+				label="Top-float height with currents"
+				value={`${n2(s.top_float_height_m)} m`}
+				hint="the solver run with your actual current profile"
 			/>
 			<Stat
 				label="Top-float blow-down"
 				value={`${n2(s.top_float_blowdown_m)} m`}
+			/>
+			<Stat
+				label="Reserve buoyancy (above anchor)"
+				value={`${n1(s.net_buoyancy_kg)} kg`}
 			/>
 			<Stat
 				label="Anchor tension"

@@ -3,6 +3,7 @@
 import { computeElementSpans, findHostLineIndex } from "@/lib/builder/geometry";
 import { kindMeta } from "@/lib/builder/kinds";
 import type { BuilderClampOn, BuilderElement } from "@/lib/builder/types";
+import { useMeasuredSize } from "@/lib/hooks/useMeasuredSize";
 import { Box, Paper, Typography } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { ComponentGlyph, lineLook } from "./ComponentGlyph";
@@ -17,6 +18,13 @@ const SEABED_FILL = "#d9c4a0";
 function truncate(s: string | undefined, n: number): string {
 	if (!s) return "";
 	return s.length > n ? `${s.slice(0, n - 1)}…` : s;
+}
+
+/** A compressed (not linear) row-height weight for a line's own length — so a
+ * 1 m fastener-length line and a 130 m line read as visibly different
+ * without a 130:1 literal ratio blowing out the whole diagram. */
+function lineLengthWeight(lengthM: number): number {
+	return 1 + Math.log10(Math.max(lengthM, 0.1) + 1);
 }
 
 /** A gently wavy horizontal line, built from alternating up/down quadratic
@@ -71,6 +79,7 @@ export function StaticSchematic({
 	neutral?: NeutralHeights;
 }) {
 	const theme = useTheme();
+	const { ref: boxRef, size } = useMeasuredSize<HTMLDivElement>();
 
 	if (elements.length === 0 || waterDepthM <= 0) {
 		return (
@@ -142,15 +151,23 @@ export function StaticSchematic({
 	// overlaps it; a true 0-height row was too tight for that.
 	const FASTENER_PX = 12;
 	const rowUnits = elements.map((el, i) => {
-		if (el.kind === "line")
-			return Math.max(1, hostedByLine.get(i)?.length ?? 0);
+		if (el.kind === "line") {
+			const hosted = hostedByLine.get(i)?.length ?? 0;
+			return Math.max(hosted, lineLengthWeight(el.lengthM));
+		}
 		if (el.kind === "fastener") return 0;
 		return 1;
 	});
 	const totalUnits = rowUnits.reduce((a, b) => a + b, 0);
 	const fastenerCount = elements.filter((el) => el.kind === "fastener").length;
-	const plotH =
+	// a content-driven minimum (every row gets a readable size) raised to
+	// whatever's actually available in the panel — so a short design doesn't
+	// leave the card looking half-empty on a tall screen.
+	const contentMinPlotH =
 		Math.max(360, totalUnits * ROW_PX) + fastenerCount * FASTENER_PX;
+	const measuredPlotH =
+		size.width > 0 ? (size.height * W) / size.width - PAD_TOP - PAD_BOT : 0;
+	const plotH = Math.max(contentMinPlotH, measuredPlotH);
 	const unitPx = (plotH - fastenerCount * FASTENER_PX) / totalUnits;
 	const seabedY = PAD_TOP + plotH;
 	const H = seabedY + PAD_BOT;
@@ -186,7 +203,7 @@ export function StaticSchematic({
 					: "as-designed, build-sheet order (not to depth scale)"}
 			</Typography>
 
-			<Box sx={{ height: 560, overflowY: "auto" }}>
+			<Box ref={boxRef} sx={{ flex: 1, minHeight: 360, overflowY: "auto" }}>
 				<Box
 					component="svg"
 					viewBox={`0 0 ${W} ${H}`}

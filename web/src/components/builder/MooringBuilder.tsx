@@ -10,6 +10,7 @@ import { EnvironmentPanel } from "@/components/builder/EnvironmentPanel";
 import { MooringElementList } from "@/components/builder/MooringElementList";
 import { SolvedSchematic } from "@/components/builder/SolvedSchematic";
 import { StaticSchematic } from "@/components/builder/StaticSchematic";
+import { StatusStrip } from "@/components/builder/StatusStrip";
 import {
 	useAnalysis,
 	useCreateMooring,
@@ -36,22 +37,30 @@ import type {
 	BuilderElement,
 } from "@/lib/builder/types";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
+import FullscreenIcon from "@mui/icons-material/Fullscreen";
+import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import SaveIcon from "@mui/icons-material/Save";
 import TuneIcon from "@mui/icons-material/Tune";
 import {
+	Accordion,
+	AccordionDetails,
+	AccordionSummary,
 	Alert,
 	AppBar,
 	Box,
 	Button,
+	Chip,
 	CircularProgress,
 	Dialog,
 	DialogActions,
 	DialogContent,
 	DialogTitle,
 	IconButton,
+	Paper,
 	Snackbar,
 	Stack,
 	TextField,
@@ -59,6 +68,7 @@ import {
 	Tooltip,
 	Typography,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useReducer, useState } from "react";
@@ -86,6 +96,7 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 	// custom element" inside the picker hands off to `addClampOn` above
 	const [clampOnPicker, setClampOnPicker] = useState<number | null>(null);
 	const [envOpen, setEnvOpen] = useState(false);
+	const [analysisMaximized, setAnalysisMaximized] = useState(false);
 	const [hydrated, setHydrated] = useState(false);
 	const [savedId, setSavedId] = useState<number | null>(mooringId ?? null);
 	const [snackbar, setSnackbar] = useState<string | null>(null);
@@ -266,6 +277,16 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 				</Toolbar>
 			</AppBar>
 
+			<StatusStrip
+				waterDepthM={state.waterDepthM}
+				runnable={runnable}
+				hasRun={submitted !== null}
+				stale={stale}
+				isFetching={analysis.isFetching}
+				isError={analysis.isError}
+				result={analysis.data}
+			/>
+
 			<Box sx={{ px: { xs: 1.5, sm: 2 }, py: 2 }}>
 				<Box
 					sx={{
@@ -279,15 +300,18 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 						alignItems: "start",
 					}}
 				>
-					{/* palette */}
-					<Box
+					{/* catalogue — pick what to add */}
+					<Paper
+						variant="outlined"
 						sx={{
+							p: 1.5,
 							position: { md: "sticky" },
-							top: 88,
-							maxHeight: { md: "calc(100vh - 110px)" },
-							display: "flex",
+							top: 136,
+							maxHeight: { md: "calc(100vh - 152px)" },
+							display: analysisMaximized ? "none" : "flex",
 							minWidth: 0,
 							width: "100%",
+							order: { xs: 2, md: 0 },
 						}}
 					>
 						<ComponentPalette
@@ -304,101 +328,217 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 							}
 							onAddCustom={() => setCustomOpen(true)}
 						/>
-					</Box>
+					</Paper>
 
-					{/* centre: the mooring + results */}
-					<Stack spacing={2} sx={{ minWidth: 0 }}>
-						<Stack
-							direction="row"
-							spacing={1}
-							alignItems="center"
-							justifyContent="space-between"
-						>
-							<TextField
-								label="Mooring name"
-								size="small"
-								value={state.name}
-								onChange={(e) =>
-									dispatch({ type: "setName", value: e.target.value })
-								}
-								sx={{ maxWidth: 360, flex: 1 }}
-							/>
-							<Button
-								variant="outlined"
-								size="small"
-								startIcon={<TuneIcon />}
-								onClick={() => setEnvOpen(true)}
+					{/* design — build and edit the mooring itself */}
+					<Paper
+						variant="outlined"
+						sx={{
+							p: 2,
+							minWidth: 0,
+							order: { xs: 1, md: 0 },
+							display: analysisMaximized ? "none" : "block",
+						}}
+					>
+						<Stack spacing={2}>
+							<Typography variant="overline" color="text.secondary">
+								Design
+							</Typography>
+
+							<Stack
+								direction="row"
+								spacing={1}
+								alignItems="center"
+								justifyContent="space-between"
+								flexWrap="wrap"
+								useFlexGap
 							>
-								Environment
-							</Button>
+								<TextField
+									label="Mooring name"
+									size="small"
+									value={state.name}
+									onChange={(e) =>
+										dispatch({ type: "setName", value: e.target.value })
+									}
+									sx={{ maxWidth: 360, flex: 1 }}
+								/>
+								<Stack direction="row" spacing={1} alignItems="center">
+									<Chip
+										size="small"
+										variant="outlined"
+										label={`${state.waterDepthM} m${
+											state.seabedType !== "unknown"
+												? ` · ${state.seabedType}`
+												: ""
+										}`}
+									/>
+									<Button
+										variant="outlined"
+										size="small"
+										startIcon={<TuneIcon />}
+										onClick={() => setEnvOpen(true)}
+									>
+										Environment
+									</Button>
+								</Stack>
+							</Stack>
+
+							{!runnable && (
+								<Alert severity="info" variant="outlined">
+									Add at least two components (the top and the anchor) and a
+									water depth to run an analysis.
+								</Alert>
+							)}
+
+							<MooringElementList
+								elements={state.elements}
+								clampons={state.clampons}
+								waterDepthM={state.waterDepthM}
+								dispatch={dispatch}
+								onEdit={(element) =>
+									setEditing({ item: element, role: "inline" })
+								}
+								onEditClampon={(clampon) =>
+									setEditing({ item: clampon, role: "clampon" })
+								}
+								onAddClampon={(heightM) => setClampOnPicker(heightM)}
+							/>
+
+							{state.clampons.length > 0 && (
+								<Accordion
+									disableGutters
+									square
+									elevation={0}
+									sx={{
+										"&:before": { display: "none" },
+										border: 1,
+										borderColor: "divider",
+										borderRadius: 1,
+										overflow: "hidden",
+									}}
+								>
+									<AccordionSummary expandIcon={<ExpandMoreIcon />}>
+										<Typography variant="body2" fontWeight={600}>
+											Assembly / bill of materials
+										</Typography>
+									</AccordionSummary>
+									<AccordionDetails>
+										<AssemblyList
+											elements={state.elements}
+											clampons={state.clampons}
+											waterDepthM={state.waterDepthM}
+										/>
+									</AccordionDetails>
+								</Accordion>
+							)}
 						</Stack>
+					</Paper>
 
-						{!runnable && (
-							<Alert severity="info" variant="outlined">
-								Add at least two components (the top and the anchor) and a water
-								depth to run an analysis.
-							</Alert>
-						)}
+					{/* analysis — schematics + results, tinted to set it apart from design.
+					    "maximise" pulls it out of the grid (fixed, full-bleed below the
+					    app bar + status strip) without unmounting the other two columns,
+					    so design state (scroll position, open edits) survives the toggle. */}
+					<Paper
+						variant="outlined"
+						sx={{
+							p: 2,
+							minWidth: 0,
+							order: { xs: 3, md: 0 },
+							bgcolor: (theme) =>
+								alpha(
+									theme.palette.info.main,
+									theme.palette.mode === "dark" ? 0.07 : 0.045,
+								),
+							...(analysisMaximized && {
+								position: "fixed",
+								top: { xs: 112, sm: 120 },
+								left: 0,
+								right: 0,
+								bottom: 0,
+								zIndex: (theme) => theme.zIndex.appBar - 2,
+								overflowY: "auto",
+								borderRadius: 0,
+								m: 0,
+							}),
+						}}
+					>
+						<Stack spacing={2}>
+							<Stack
+								direction="row"
+								alignItems="center"
+								justifyContent="space-between"
+							>
+								<Typography variant="overline" color="text.secondary">
+									Analysis
+								</Typography>
+								<Tooltip
+									title={
+										analysisMaximized
+											? "Restore"
+											: "Maximise — fill the screen below the toolbar"
+									}
+								>
+									<IconButton
+										size="small"
+										onClick={() => setAnalysisMaximized((v) => !v)}
+										aria-label={
+											analysisMaximized
+												? "restore analysis panel"
+												: "maximise analysis panel"
+										}
+									>
+										{analysisMaximized ? (
+											<FullscreenExitIcon fontSize="small" />
+										) : (
+											<FullscreenIcon fontSize="small" />
+										)}
+									</IconButton>
+								</Tooltip>
+							</Stack>
 
-						<MooringElementList
-							elements={state.elements}
-							clampons={state.clampons}
-							waterDepthM={state.waterDepthM}
-							dispatch={dispatch}
-							onEdit={(element) =>
-								setEditing({ item: element, role: "inline" })
-							}
-							onEditClampon={(clampon) =>
-								setEditing({ item: clampon, role: "clampon" })
-							}
-							onAddClampon={(heightM) => setClampOnPicker(heightM)}
-						/>
-						<AssemblyList
-							elements={state.elements}
-							clampons={state.clampons}
-							waterDepthM={state.waterDepthM}
-						/>
-					</Stack>
+							<Box
+								sx={{
+									display: "flex",
+									flexDirection: { xs: "column", lg: "row" },
+									gap: 2,
+									alignItems: "stretch",
+									...(analysisMaximized && {
+										minHeight: "calc(100vh - 320px)",
+									}),
+								}}
+							>
+								<Box sx={{ minWidth: 0, width: "100%", flex: "1 1 0%" }}>
+									<StaticSchematic
+										elements={state.elements}
+										clampons={state.clampons}
+										waterDepthM={state.waterDepthM}
+										neutral={neutral}
+									/>
+								</Box>
+								{analysis.data?.geometry && (
+									<Box sx={{ minWidth: 0, width: "100%", flex: "1 1 0%" }}>
+										<SolvedSchematic result={analysis.data} />
+									</Box>
+								)}
+							</Box>
 
-					{/* right: schematics + solver, then the analysis results below them */}
-					<Stack spacing={2} sx={{ minWidth: 0 }}>
-						<Box
-							sx={{
-								display: "flex",
-								flexDirection: { xs: "column", lg: "row" },
-								gap: 2,
-								alignItems: "stretch",
-							}}
-						>
-							<Box sx={{ minWidth: 0, width: "100%", flex: "1 1 0%" }}>
-								<StaticSchematic
+							{analysis.isError && (
+								<Alert severity="error">
+									{String(analysis.error?.message)}
+								</Alert>
+							)}
+							{analysis.data && (
+								<AnalysisResults
+									result={analysis.data}
+									stale={stale}
 									elements={state.elements}
 									clampons={state.clampons}
 									waterDepthM={state.waterDepthM}
 									neutral={neutral}
 								/>
-							</Box>
-							{analysis.data?.geometry && (
-								<Box sx={{ minWidth: 0, width: "100%", flex: "1 1 0%" }}>
-									<SolvedSchematic result={analysis.data} />
-								</Box>
 							)}
-						</Box>
-
-						{analysis.isError && (
-							<Alert severity="error">{String(analysis.error?.message)}</Alert>
-						)}
-						{analysis.data && (
-							<AnalysisResults
-								result={analysis.data}
-								stale={stale}
-								elements={state.elements}
-								clampons={state.clampons}
-								waterDepthM={state.waterDepthM}
-								neutral={neutral}
-							/>
-						)}
-					</Stack>
+						</Stack>
+					</Paper>
 				</Box>
 			</Box>
 
