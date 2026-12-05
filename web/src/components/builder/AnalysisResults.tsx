@@ -92,8 +92,8 @@ function SummaryPane({ result }: { result: AnalyseResponse }) {
 			<Stat
 				label="Safe anchor mass"
 				value={`${n1(a.safe_wet_mass_kg)} kg wet · ${n1(
-					a.safe_dry_steel_mass_kg,
-				)} steel · ${n1(a.safe_dry_concrete_mass_kg)} concrete`}
+					a.safe_dry_lead_mass_kg,
+				)} lead · ${n1(a.safe_dry_railway_iron_mass_kg)} railway iron`}
 			/>
 		</Box>
 	);
@@ -145,7 +145,7 @@ function ElementsPane({
 							return (
 								<TableRow key={e.index}>
 									<TableCell>{e.index + 1}</TableCell>
-									<TableCell>{e.name}</TableCell>
+									<TableCell>{src?.shortName ?? e.name}</TableCell>
 									<TableCell align="right">{n1(e.height_neutral_m)}</TableCell>
 									<TableCell align="right">{n1(e.height_mid_m)}</TableCell>
 									<TableCell align="right">
@@ -186,7 +186,7 @@ function ElementsPane({
 								const src = builderClampons[c.index];
 								return (
 									<TableRow key={c.index}>
-										<TableCell>{c.name}</TableCell>
+										<TableCell>{src?.shortName ?? c.name}</TableCell>
 										<TableCell align="right">
 											{n1(c.height_neutral_m)}
 										</TableCell>
@@ -198,7 +198,8 @@ function ElementsPane({
 										<TableCell align="right">{n1(c.excursion_m)}</TableCell>
 										<TableCell align="right">{n1(c.tilt_deg)}</TableCell>
 										<TableCell align="right">
-											{els[c.host_element_index]?.name ??
+											{elements[c.host_element_index]?.shortName ??
+												els[c.host_element_index]?.name ??
 												c.host_element_index + 1}
 										</TableCell>
 									</TableRow>

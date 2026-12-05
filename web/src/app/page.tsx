@@ -2,8 +2,10 @@
 
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { useComponents, useMeta } from "@/lib/api/hooks";
+import { useAuth } from "@/lib/auth/hooks";
 import { useColorMode } from "@/theme/ThemeRegistry";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
+import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import {
 	AppBar,
@@ -22,6 +24,7 @@ import Link from "next/link";
 
 export default function HomePage() {
 	const { mode, toggle } = useColorMode();
+	const { user } = useAuth();
 	const meta = useMeta();
 	const components = useComponents();
 
@@ -94,14 +97,28 @@ export default function HomePage() {
 						</CardContent>
 					</Card>
 
-					<Button
-						variant="contained"
-						size="large"
-						component={Link}
-						href="/design/new"
-					>
-						Start a design
-					</Button>
+					<Stack direction="row" spacing={1.5}>
+						<Button
+							variant="contained"
+							size="large"
+							component={Link}
+							href="/design/new"
+							sx={{ flex: 1 }}
+						>
+							Start a design
+						</Button>
+						{user && (
+							<Button
+								variant="outlined"
+								size="large"
+								startIcon={<FolderOpenIcon />}
+								component={Link}
+								href="/moorings"
+							>
+								My moorings
+							</Button>
+						)}
+					</Stack>
 				</Stack>
 			</Container>
 		</>

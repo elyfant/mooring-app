@@ -119,8 +119,8 @@ class AnchorResult(BaseModel):
     horizontal_load_kg: float
     weight_on_bottom_kg: float
     safe_wet_mass_kg: float
-    safe_dry_steel_mass_kg: float
-    safe_dry_concrete_mass_kg: float
+    safe_dry_lead_mass_kg: float
+    safe_dry_railway_iron_mass_kg: float
 
 
 class ElementResult(BaseModel):

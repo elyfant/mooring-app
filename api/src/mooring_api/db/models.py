@@ -92,7 +92,8 @@ class MooringComponent(Base):
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     slug: Mapped[str] = mapped_column(Text, unique=True)  # namespaced, e.g. 'niwa:3'
     name: Mapped[str] = mapped_column(Text)  # NOT unique — source data reuses names
-    short_name: Mapped[str | None] = mapped_column(Text)
+    short_name: Mapped[str | None] = mapped_column(Text)  # schematic/table labels
+    long_name: Mapped[str | None] = mapped_column(Text)  # fuller description, not yet surfaced
     kind: Mapped[str] = mapped_column(Text)
     is_clampon: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
 

@@ -5,6 +5,9 @@ export type SeabedType = components["schemas"]["SeabedType"];
 export type AnalyseRequest = components["schemas"]["AnalyseRequest"];
 export type AnalyseResponse = components["schemas"]["AnalyseResponse"];
 export type ComponentOut = components["schemas"]["ComponentOut"];
+export type MooringIn = components["schemas"]["MooringIn"];
+export type MooringOut = components["schemas"]["MooringOut"];
+export type MooringSummaryOut = components["schemas"]["MooringSummaryOut"];
 
 /** One in-line element in the mooring being built. Carries the resolved physical
  *  values (copied from the catalogue at add-time) plus a per-instance length. */
@@ -12,6 +15,8 @@ export interface BuilderElement {
 	uid: string;
 	componentRef: string | null; // catalogue slug, or null for a custom element
 	name: string;
+	shortName: string; // schematic/analysis-table label
+	longName: string; // fuller description, not yet surfaced anywhere
 	kind: Kind;
 	buoyancyKg: number; // net, +up; per-metre when kind === "line"
 	lengthM: number; // deployed length for a line; the component's own height otherwise

@@ -115,12 +115,19 @@ export function ComponentPalette({
 								onClick={() => onAdd(c)}
 								sx={{ gap: 1, borderRadius: 1 }}
 							>
-								<ElementGlyph kind={c.kind} size={22} />
+								<ElementGlyph kind={c.kind} name={c.name} size={22} />
 								<Box sx={{ minWidth: 0, flex: 1 }}>
 									<Typography variant="body2" noWrap>
-										{c.name}
+										{c.short_name || c.name}
 									</Typography>
-									<Typography variant="caption" color="text.secondary">
+									<Typography variant="caption" color="text.secondary" noWrap>
+										{c.long_name || c.name}
+									</Typography>
+									<Typography
+										variant="caption"
+										color="text.secondary"
+										display="block"
+									>
 										{c.buoyancy_kg > 0 ? "+" : ""}
 										{c.buoyancy_kg} kg
 										{c.kind === "line" ? "/m" : ""}

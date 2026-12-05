@@ -27,6 +27,7 @@ class ComponentOut(BaseModel):
     slug: str
     name: str
     short_name: str | None
+    long_name: str | None
     kind: str
     is_clampon: bool
     buoyancy_kg: float

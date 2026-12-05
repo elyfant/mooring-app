@@ -38,6 +38,8 @@ router = APIRouter(tags=["moorings"])
 class ElementIn(BaseModel):
     component_ref: str | None = None  # catalogue slug, provenance
     name: str
+    short_name: str | None = None
+    long_name: str | None = None
     kind: str
     buoyancy_kg: float
     length_m: float

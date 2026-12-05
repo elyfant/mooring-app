@@ -34,7 +34,8 @@ def main() -> None:
             fields = dict(
                 slug=entry.id,
                 name=entry.name,
-                short_name=(entry.raw.get("short_name") or None),
+                short_name=entry.short_name or None,
+                long_name=entry.long_name or None,
                 kind=entry.kind,
                 is_clampon=_row_bool(entry, "is_clampon"),
                 buoyancy_kg=entry.buoyancy_kg,

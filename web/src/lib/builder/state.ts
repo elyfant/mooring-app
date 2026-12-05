@@ -1,12 +1,15 @@
 import { arrayMove } from "@dnd-kit/sortable";
 import type {
 	AnalyseRequest,
+	AnalyseResponse,
 	BuilderClampOn,
 	BuilderElement,
 	BuilderState,
 	ComponentOut,
 	CurrentPoint,
 	Kind,
+	MooringIn,
+	MooringOut,
 } from "./types";
 
 export const uid = () => Math.random().toString(36).slice(2, 10);
@@ -28,6 +31,8 @@ function baseFromCatalogue(c: ComponentOut): Omit<BuilderElement, "uid"> {
 	return {
 		componentRef: c.slug,
 		name: c.name,
+		shortName: c.short_name || c.name,
+		longName: c.long_name || c.short_name || c.name,
 		kind: c.kind as Kind,
 		buoyancyKg: c.buoyancy_kg,
 		lengthM: c.length_m ?? (isLine ? 10 : 0.1),
@@ -193,10 +198,118 @@ export function toAnalyseRequest(s: BuilderState): AnalyseRequest {
 }
 
 // --------------------------------------------------------------------------- //
+// saved-mooring (server) round-trip
+// --------------------------------------------------------------------------- //
+
+function elToMooringIn(e: BuilderElement) {
+	return {
+		component_ref: e.componentRef,
+		name: e.name,
+		short_name: e.shortName || null,
+		long_name: e.longName || null,
+		kind: e.kind,
+		buoyancy_kg: e.buoyancyKg,
+		length_m: e.lengthM,
+		width_m: e.widthM,
+		diameter_m: e.diameterM,
+		drag: e.drag,
+		material: e.material,
+		breaking_load_kg: e.breakingLoadKg,
+	};
+}
+
+/** Builds the save payload; `analysis` snapshots the last result alongside the
+ *  design when it still matches (so the moorings list can show pass/fail). */
+export function toMooringIn(
+	s: BuilderState,
+	analysis?: { request: AnalyseRequest; response: AnalyseResponse } | null,
+): MooringIn {
+	return {
+		name: s.name,
+		water_depth_m: s.waterDepthM,
+		seabed_type: s.seabedType,
+		elements: s.elements.map(elToMooringIn),
+		clampons: s.clampons.map((c) => ({
+			...elToMooringIn(c),
+			height_m: c.heightM,
+		})),
+		current: s.current.map((p) => ({
+			z_m: p.zM,
+			u_ms: p.uMs,
+			v_ms: p.vMs,
+			w_ms: 0,
+		})),
+		analysis: analysis
+			? {
+					request: analysis.request as unknown as Record<string, unknown>,
+					response: analysis.response as unknown as Record<string, unknown>,
+				}
+			: undefined,
+	};
+}
+
+function elFromMooringOut(
+	e: MooringOut["elements"][number],
+): Omit<BuilderElement, "uid"> {
+	return {
+		componentRef: e.component_ref ?? null,
+		name: e.name,
+		shortName: e.short_name || e.name,
+		longName: e.long_name || e.short_name || e.name,
+		kind: e.kind as Kind,
+		buoyancyKg: e.buoyancy_kg,
+		lengthM: e.length_m,
+		widthM: e.width_m,
+		diameterM: e.diameter_m,
+		drag: e.drag,
+		material: e.material ?? null,
+		breakingLoadKg: e.breaking_load_kg ?? null,
+	};
+}
+
+/** Rebuilds builder state from a loaded, previously-saved mooring. */
+export function fromMooringOut(m: MooringOut): BuilderState {
+	const current =
+		m.current.length > 0
+			? m.current.map((p) => ({
+					uid: uid(),
+					zM: p.z_m,
+					uMs: p.u_ms,
+					vMs: p.v_ms,
+				}))
+			: [
+					{ uid: uid(), zM: m.water_depth_m, uMs: 0.5, vMs: 0 },
+					{ uid: uid(), zM: 0, uMs: 0, vMs: 0 },
+				];
+	return {
+		name: m.name,
+		waterDepthM: m.water_depth_m,
+		seabedType: (m.seabed_type ?? "unknown") as BuilderState["seabedType"],
+		elements: m.elements.map((e) => ({ uid: uid(), ...elFromMooringOut(e) })),
+		clampons: m.clampons.map((c) => ({
+			uid: uid(),
+			...elFromMooringOut(c),
+			heightM: c.height_m,
+		})),
+		current,
+	};
+}
+
+// --------------------------------------------------------------------------- //
 // draft persistence (per-browser convenience only)
 // --------------------------------------------------------------------------- //
 
 const DRAFT_KEY = "mooring.draft";
+
+// a draft saved before shortName/longName existed won't have them; backfill
+// from `name` so older drafts don't crash the schematic/results labelling.
+function withNameFallbacks<T extends BuilderElement>(el: T): T {
+	return {
+		...el,
+		shortName: el.shortName || el.name,
+		longName: el.longName || el.shortName || el.name,
+	};
+}
 
 export function loadDraft(): BuilderState | null {
 	try {
@@ -205,7 +318,11 @@ export function loadDraft(): BuilderState | null {
 		const parsed = JSON.parse(raw) as BuilderState;
 		if (!Array.isArray(parsed.elements) || !Array.isArray(parsed.current))
 			return null;
-		return parsed;
+		return {
+			...parsed,
+			elements: parsed.elements.map(withNameFallbacks),
+			clampons: (parsed.clampons ?? []).map(withNameFallbacks),
+		};
 	} catch {
 		return null;
 	}

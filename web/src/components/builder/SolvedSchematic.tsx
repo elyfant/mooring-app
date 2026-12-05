@@ -28,7 +28,6 @@ function MarkerTooltip({
 	name,
 	staticM,
 	dynamicM,
-	blowdownM,
 	displacementM,
 	waterDepthM,
 	children,
@@ -36,7 +35,6 @@ function MarkerTooltip({
 	name: string;
 	staticM: number;
 	dynamicM: number;
-	blowdownM: number;
 	displacementM: number;
 	waterDepthM: number;
 	children: React.ReactElement;
@@ -81,7 +79,7 @@ function MarkerTooltip({
 						}}
 					>
 						{row("static height:", n1(staticM), n1(staticDepth))}
-						{row("blow-down:", n1(blowdownM), n1(dynamicDepth))}
+						{row("blow-down height:", n1(dynamicM), n1(dynamicDepth))}
 						{row("horizontal excursion:", n1(displacementM), n1(dynamicDepth))}
 					</Box>
 				</Box>
@@ -343,7 +341,6 @@ export function SolvedSchematic({ result }: { result: AnalyseResponse }) {
 								name={e.name}
 								staticM={e.height_neutral_m}
 								dynamicM={e.height_mid_m}
-								blowdownM={e.blowdown_m}
 								displacementM={e.excursion_m}
 								waterDepthM={depth}
 							>
@@ -372,7 +369,6 @@ export function SolvedSchematic({ result }: { result: AnalyseResponse }) {
 								name={c.name}
 								staticM={c.height_neutral_m}
 								dynamicM={c.height_m}
-								blowdownM={c.blowdown_m}
 								displacementM={c.excursion_m}
 								waterDepthM={depth}
 							>

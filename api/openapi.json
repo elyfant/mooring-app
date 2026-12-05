@@ -220,12 +220,12 @@
             "title": "Horizontal Load Kg",
             "type": "number"
           },
-          "safe_dry_concrete_mass_kg": {
-            "title": "Safe Dry Concrete Mass Kg",
+          "safe_dry_lead_mass_kg": {
+            "title": "Safe Dry Lead Mass Kg",
             "type": "number"
           },
-          "safe_dry_steel_mass_kg": {
-            "title": "Safe Dry Steel Mass Kg",
+          "safe_dry_railway_iron_mass_kg": {
+            "title": "Safe Dry Railway Iron Mass Kg",
             "type": "number"
           },
           "safe_wet_mass_kg": {
@@ -251,8 +251,8 @@
           "horizontal_load_kg",
           "weight_on_bottom_kg",
           "safe_wet_mass_kg",
-          "safe_dry_steel_mass_kg",
-          "safe_dry_concrete_mass_kg"
+          "safe_dry_lead_mass_kg",
+          "safe_dry_railway_iron_mass_kg"
         ],
         "title": "AnchorResult",
         "type": "object"
@@ -307,6 +307,17 @@
             "title": "Length M",
             "type": "number"
           },
+          "long_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Long Name"
+          },
           "material": {
             "anyOf": [
               {
@@ -321,6 +332,17 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
           },
           "width_m": {
             "default": 0.0,
@@ -559,6 +581,17 @@
             ],
             "title": "Length M"
           },
+          "long_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Long Name"
+          },
           "material": {
             "anyOf": [
               {
@@ -632,6 +665,7 @@
           "slug",
           "name",
           "short_name",
+          "long_name",
           "kind",
           "is_clampon",
           "buoyancy_kg",
@@ -858,6 +892,17 @@
             "title": "Length M",
             "type": "number"
           },
+          "long_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Long Name"
+          },
           "material": {
             "anyOf": [
               {
@@ -872,6 +917,17 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
           },
           "width_m": {
             "default": 0.0,

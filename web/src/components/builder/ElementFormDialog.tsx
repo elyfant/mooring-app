@@ -29,6 +29,7 @@ export function ElementFormDialog({
 	mode,
 	initial,
 	initialRole,
+	initialHeightM,
 	onClose,
 	onSubmit,
 }: {
@@ -36,19 +37,29 @@ export function ElementFormDialog({
 	mode: "add" | "edit";
 	initial?: BuilderElement | BuilderClampOn;
 	initialRole?: Role;
+	/** preset height for a brand-new clamp-on (e.g. the line it's being
+	 *  added onto); ignored once `initial` has its own heightM */
+	initialHeightM?: number;
 	onClose: () => void;
 	onSubmit: (item: BuilderElement | BuilderClampOn, role: Role) => void;
 }) {
-	const fixedRole = mode === "edit" ? (initialRole ?? "inline") : undefined;
+	// locked whenever the caller hands us a role — editing an existing item,
+	// or adding a clamp-on for a specific line — left open only for the
+	// generic "add a custom element" entry point
+	const fixedRole = initialRole;
 	const [role, setRole] = useState<Role>(fixedRole ?? "inline");
 	const [name, setName] = useState(initial?.name ?? "");
+	const [shortName, setShortName] = useState(initial?.shortName ?? "");
+	const [longName, setLongName] = useState(initial?.longName ?? "");
 	const [kind, setKind] = useState<Kind>(initial?.kind ?? "instrument");
 	const [buoyancyKg, setBuoyancyKg] = useState(
 		String(initial?.buoyancyKg ?? 0),
 	);
 	const [lengthM, setLengthM] = useState(String(initial?.lengthM ?? 1));
 	const [heightM, setHeightM] = useState(
-		String((initial as BuilderClampOn | undefined)?.heightM ?? 50),
+		String(
+			(initial as BuilderClampOn | undefined)?.heightM ?? initialHeightM ?? 50,
+		),
 	);
 	const [widthM, setWidthM] = useState(String(initial?.widthM ?? 0));
 	const [diameterM, setDiameterM] = useState(String(initial?.diameterM ?? 0));
@@ -60,10 +71,16 @@ export function ElementFormDialog({
 	const effectiveRole = fixedRole ?? role;
 
 	const submit = () => {
+		const resolvedName =
+			name.trim() || `custom ${kindMeta(kind).label.toLowerCase()}`;
 		const base: BuilderElement = {
 			uid: initial?.uid ?? uid(),
 			componentRef: initial?.componentRef ?? null,
-			name: name.trim() || `custom ${kindMeta(kind).label.toLowerCase()}`,
+			name: resolvedName,
+			// not filled in yet -> just mirror the name, same as the catalogue's
+			// own rows; edit them later once there's something to put there
+			shortName: shortName.trim() || resolvedName,
+			longName: longName.trim() || shortName.trim() || resolvedName,
 			kind,
 			buoyancyKg: num(buoyancyKg),
 			lengthM: num(lengthM),
@@ -97,7 +114,7 @@ export function ElementFormDialog({
 						exclusive
 						size="small"
 						value={effectiveRole}
-						disabled={mode === "edit"}
+						disabled={fixedRole !== undefined}
 						onChange={(_, v) => v && setRole(v)}
 					>
 						<ToggleButton value="inline">In-line</ToggleButton>
@@ -110,6 +127,22 @@ export function ElementFormDialog({
 						value={name}
 						onChange={(e) => setName(e.target.value)}
 					/>
+					<Stack direction="row" spacing={1}>
+						<TextField
+							label="Short name"
+							helperText="schematic & table label"
+							size="small"
+							value={shortName}
+							onChange={(e) => setShortName(e.target.value)}
+						/>
+						<TextField
+							label="Long name"
+							helperText="description, for later"
+							size="small"
+							value={longName}
+							onChange={(e) => setLongName(e.target.value)}
+						/>
+					</Stack>
 					<TextField
 						select
 						label="Kind"

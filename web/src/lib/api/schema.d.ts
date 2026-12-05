@@ -371,10 +371,10 @@ export interface components {
         AnchorResult: {
             /** Horizontal Load Kg */
             horizontal_load_kg: number;
-            /** Safe Dry Concrete Mass Kg */
-            safe_dry_concrete_mass_kg: number;
-            /** Safe Dry Steel Mass Kg */
-            safe_dry_steel_mass_kg: number;
+            /** Safe Dry Lead Mass Kg */
+            safe_dry_lead_mass_kg: number;
+            /** Safe Dry Railway Iron Mass Kg */
+            safe_dry_railway_iron_mass_kg: number;
             /** Safe Wet Mass Kg */
             safe_wet_mass_kg: number;
             /** Total Tension Kg */
@@ -408,10 +408,14 @@ export interface components {
             kind: string;
             /** Length M */
             length_m: number;
+            /** Long Name */
+            long_name?: string | null;
             /** Material */
             material?: number | null;
             /** Name */
             name: string;
+            /** Short Name */
+            short_name?: string | null;
             /**
              * Width M
              * @default 0
@@ -499,6 +503,8 @@ export interface components {
             kind: string;
             /** Length M */
             length_m: number | null;
+            /** Long Name */
+            long_name: string | null;
             /** Material */
             material: number | null;
             /** Name */
@@ -596,10 +602,14 @@ export interface components {
             kind: string;
             /** Length M */
             length_m: number;
+            /** Long Name */
+            long_name?: string | null;
             /** Material */
             material?: number | null;
             /** Name */
             name: string;
+            /** Short Name */
+            short_name?: string | null;
             /**
              * Width M
              * @default 0

@@ -339,8 +339,8 @@ def _build_response(
         horizontal_load_kg=rep.anchor.horizontal_load_kg,
         weight_on_bottom_kg=rep.anchor.weight_on_bottom_kg,
         safe_wet_mass_kg=rep.anchor.safe_wet_mass_kg,
-        safe_dry_steel_mass_kg=rep.anchor.safe_dry_steel_mass_kg,
-        safe_dry_concrete_mass_kg=rep.anchor.safe_dry_concrete_mass_kg,
+        safe_dry_lead_mass_kg=rep.anchor.safe_dry_lead_mass_kg,
+        safe_dry_railway_iron_mass_kg=rep.anchor.safe_dry_railway_iron_mass_kg,
     )
     elements = [
         ElementResult(
