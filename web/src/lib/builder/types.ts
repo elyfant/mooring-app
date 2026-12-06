@@ -25,7 +25,16 @@ export interface BuilderElement {
 	drag: number;
 	material: number | null;
 	breakingLoadKg: number | null;
+	// anchor-only: the dry/air mass people actually order and lift, and the
+	// material it's derived from — buoyancyKg (above) is always the solver's
+	// wet weight, computed from these via ANCHOR_MATERIALS; null when
+	// buoyancyKg was entered directly instead (e.g. a non-anchor, or an
+	// anchor whose wet weight you already know).
+	anchorAirMassKg: number | null;
+	anchorMaterial: AnchorMaterial | null;
 }
+
+export type AnchorMaterial = "lead" | "railway_iron";
 
 /** A device clamped onto the line at a fixed height above the sea bed. */
 export interface BuilderClampOn extends BuilderElement {
@@ -46,4 +55,5 @@ export interface BuilderState {
 	elements: BuilderElement[]; // index 0 = top, last = anchor
 	clampons: BuilderClampOn[];
 	current: CurrentPoint[];
+	anchorSafetyFactor: number | null; // null = server default (1.5, WHOI/MDD)
 }

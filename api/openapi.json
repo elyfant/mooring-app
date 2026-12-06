@@ -259,6 +259,28 @@
       },
       "ClampOnIn": {
         "properties": {
+          "anchor_air_mass_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Air Mass Kg"
+          },
+          "anchor_material": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Material"
+          },
           "breaking_load_kg": {
             "anyOf": [
               {
@@ -848,6 +870,28 @@
       },
       "ElementIn": {
         "properties": {
+          "anchor_air_mass_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Air Mass Kg"
+          },
+          "anchor_material": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Material"
+          },
           "breaking_load_kg": {
             "anyOf": [
               {

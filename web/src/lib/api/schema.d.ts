@@ -386,6 +386,10 @@ export interface components {
         };
         /** ClampOnIn */
         ClampOnIn: {
+            /** Anchor Air Mass Kg */
+            anchor_air_mass_kg?: number | null;
+            /** Anchor Material */
+            anchor_material?: string | null;
             /** Breaking Load Kg */
             breaking_load_kg?: number | null;
             /** Buoyancy Kg */
@@ -582,6 +586,10 @@ export interface components {
         };
         /** ElementIn */
         ElementIn: {
+            /** Anchor Air Mass Kg */
+            anchor_air_mass_kg?: number | null;
+            /** Anchor Material */
+            anchor_material?: string | null;
             /** Breaking Load Kg */
             breaking_load_kg?: number | null;
             /** Buoyancy Kg */

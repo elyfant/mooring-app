@@ -133,6 +133,31 @@ export function EnvironmentPanel({
 					</Button>
 				</Stack>
 			</Box>
+
+			<Box>
+				<Typography variant="subtitle2" gutterBottom>
+					Anchor holding
+				</Typography>
+				<Typography variant="caption" color="text.secondary">
+					Multiplier applied to the solved line pull when sizing the anchor
+					(WHOI/MDD default 1.5) — raise it for margin against currents or
+					weather beyond what's modelled above, without changing blow-down.
+				</Typography>
+				<TextField
+					label="Anchor safety factor"
+					size="small"
+					type="number"
+					placeholder="1.5 (default)"
+					value={state.anchorSafetyFactor ?? ""}
+					onChange={(e) =>
+						dispatch({
+							type: "setAnchorSafetyFactor",
+							value: e.target.value === "" ? null : Number(e.target.value),
+						})
+					}
+					sx={{ mt: 1, maxWidth: 220 }}
+				/>
+			</Box>
 		</Stack>
 	);
 }

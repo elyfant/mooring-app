@@ -1,8 +1,17 @@
 "use client";
 
+import {
+	ANCHOR_MATERIALS,
+	wetFromAirMass,
+} from "@/lib/builder/anchorMaterials";
 import { KIND_ORDER, kindMeta } from "@/lib/builder/kinds";
 import { uid } from "@/lib/builder/state";
-import type { BuilderClampOn, BuilderElement, Kind } from "@/lib/builder/types";
+import type {
+	AnchorMaterial,
+	BuilderClampOn,
+	BuilderElement,
+	Kind,
+} from "@/lib/builder/types";
 import {
 	Button,
 	Dialog,
@@ -67,8 +76,21 @@ export function ElementFormDialog({
 	const [breakingLoadKg, setBreakingLoadKg] = useState(
 		initial?.breakingLoadKg != null ? String(initial.breakingLoadKg) : "",
 	);
+	// anchor-only: a material selection derives buoyancyKg from an air-mass
+	// entry instead of the generic raw field below — null means "enter the
+	// wet weight directly", same as every other kind
+	const [anchorMaterial, setAnchorMaterial] = useState<AnchorMaterial | null>(
+		initial?.anchorMaterial ?? null,
+	);
+	const [anchorAirMassKg, setAnchorAirMassKg] = useState(
+		initial?.anchorAirMassKg != null ? String(initial.anchorAirMassKg) : "",
+	);
 
 	const effectiveRole = fixedRole ?? role;
+	const derivingAnchorWeight = kind === "anchor" && anchorMaterial != null;
+	const derivedWetKg = derivingAnchorWeight
+		? -Math.abs(wetFromAirMass(num(anchorAirMassKg), anchorMaterial))
+		: null;
 
 	const submit = () => {
 		const resolvedName =
@@ -82,13 +104,18 @@ export function ElementFormDialog({
 			shortName: shortName.trim() || resolvedName,
 			longName: longName.trim() || shortName.trim() || resolvedName,
 			kind,
-			buoyancyKg: num(buoyancyKg),
+			buoyancyKg: derivedWetKg ?? num(buoyancyKg),
 			lengthM: num(lengthM),
 			widthM: num(widthM),
 			diameterM: num(diameterM),
 			drag: num(drag),
 			material: initial?.material ?? null,
 			breakingLoadKg: breakingLoadKg === "" ? null : num(breakingLoadKg),
+			anchorAirMassKg:
+				kind === "anchor" && anchorAirMassKg !== ""
+					? num(anchorAirMassKg)
+					: null,
+			anchorMaterial: kind === "anchor" ? anchorMaterial : null,
 		};
 		onSubmit(
 			effectiveRole === "clampon" ? { ...base, heightM: num(heightM) } : base,
@@ -157,14 +184,55 @@ export function ElementFormDialog({
 						))}
 					</TextField>
 
+					{kind === "anchor" && (
+						<Stack direction="row" spacing={1}>
+							<TextField
+								select
+								label="Weight entry"
+								size="small"
+								value={anchorMaterial ?? ""}
+								onChange={(e) =>
+									setAnchorMaterial(
+										(e.target.value || null) as AnchorMaterial | null,
+									)
+								}
+								sx={{ minWidth: 170 }}
+							>
+								<MenuItem value="">Wet weight directly</MenuItem>
+								{Object.entries(ANCHOR_MATERIALS).map(([key, m]) => (
+									<MenuItem key={key} value={key}>
+										{m.label} (air weight)
+									</MenuItem>
+								))}
+							</TextField>
+							{anchorMaterial != null && (
+								<TextField
+									label="Weight in air (kg)"
+									helperText={`× ${ANCHOR_MATERIALS[anchorMaterial].wetFraction} = ${derivedWetKg != null ? Math.abs(derivedWetKg).toFixed(1) : "0.0"} kg wet`}
+									size="small"
+									type="number"
+									value={anchorAirMassKg}
+									onChange={(e) => setAnchorAirMassKg(e.target.value)}
+								/>
+							)}
+						</Stack>
+					)}
+
 					<Stack direction="row" spacing={1}>
 						<TextField
 							label={kind === "line" ? "Buoyancy (kg/m)" : "Buoyancy (kg)"}
-							helperText="+ up"
+							helperText={
+								derivingAnchorWeight ? "derived from air weight above" : "+ up"
+							}
 							size="small"
 							type="number"
-							value={buoyancyKg}
+							value={
+								derivingAnchorWeight
+									? (derivedWetKg ?? 0).toFixed(1)
+									: buoyancyKg
+							}
 							onChange={(e) => setBuoyancyKg(e.target.value)}
+							disabled={derivingAnchorWeight}
 						/>
 						{effectiveRole === "clampon" ? (
 							<TextField

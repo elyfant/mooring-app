@@ -2,6 +2,7 @@ import { arrayMove } from "@dnd-kit/sortable";
 import type {
 	AnalyseRequest,
 	AnalyseResponse,
+	AnchorMaterial,
 	BuilderClampOn,
 	BuilderElement,
 	BuilderState,
@@ -24,6 +25,7 @@ export const initialState: BuilderState = {
 		{ uid: uid(), zM: 200, uMs: 0.5, vMs: 0 },
 		{ uid: uid(), zM: 0, uMs: 0, vMs: 0 },
 	],
+	anchorSafetyFactor: null,
 };
 
 function baseFromCatalogue(c: ComponentOut): Omit<BuilderElement, "uid"> {
@@ -41,6 +43,8 @@ function baseFromCatalogue(c: ComponentOut): Omit<BuilderElement, "uid"> {
 		drag: c.drag,
 		material: c.material,
 		breakingLoadKg: c.breaking_load_kg,
+		anchorAirMassKg: null,
+		anchorMaterial: null,
 	};
 }
 
@@ -63,6 +67,7 @@ export type BuilderAction =
 	| { type: "setName"; value: string }
 	| { type: "setSeabed"; value: BuilderState["seabedType"] }
 	| { type: "setWaterDepth"; value: number }
+	| { type: "setAnchorSafetyFactor"; value: number | null }
 	| { type: "addElement"; element: BuilderElement }
 	| { type: "addClampon"; clampon: BuilderClampOn }
 	| { type: "updateElement"; uid: string; patch: Partial<BuilderElement> }
@@ -87,6 +92,8 @@ export function reducer(
 			return { ...state, seabedType: action.value };
 		case "setWaterDepth":
 			return { ...state, waterDepthM: action.value };
+		case "setAnchorSafetyFactor":
+			return { ...state, anchorSafetyFactor: action.value };
 		case "addElement":
 			return { ...state, elements: [...state.elements, action.element] };
 		case "addClampon":
@@ -150,6 +157,7 @@ export function reducer(
 					{ uid: uid(), zM: initialState.waterDepthM, uMs: 0.5, vMs: 0 },
 					{ uid: uid(), zM: 0, uMs: 0, vMs: 0 },
 				],
+				anchorSafetyFactor: null,
 			};
 	}
 }
@@ -194,6 +202,10 @@ export function toAnalyseRequest(s: BuilderState): AnalyseRequest {
 				},
 			],
 		},
+		criteria:
+			s.anchorSafetyFactor != null
+				? { anchor_safety_factor: s.anchorSafetyFactor }
+				: undefined,
 	};
 }
 
@@ -215,6 +227,8 @@ function elToMooringIn(e: BuilderElement) {
 		drag: e.drag,
 		material: e.material,
 		breaking_load_kg: e.breakingLoadKg,
+		anchor_air_mass_kg: e.anchorAirMassKg,
+		anchor_material: e.anchorMaterial,
 	};
 }
 
@@ -264,6 +278,8 @@ function elFromMooringOut(
 		drag: e.drag,
 		material: e.material ?? null,
 		breakingLoadKg: e.breaking_load_kg ?? null,
+		anchorAirMassKg: e.anchor_air_mass_kg ?? null,
+		anchorMaterial: (e.anchor_material as AnchorMaterial | null) ?? null,
 	};
 }
 
@@ -292,6 +308,7 @@ export function fromMooringOut(m: MooringOut): BuilderState {
 			heightM: c.height_m,
 		})),
 		current,
+		anchorSafetyFactor: null, // not persisted server-side yet; reverts to default on load
 	};
 }
 
@@ -301,13 +318,16 @@ export function fromMooringOut(m: MooringOut): BuilderState {
 
 const DRAFT_KEY = "mooring.draft";
 
-// a draft saved before shortName/longName existed won't have them; backfill
-// from `name` so older drafts don't crash the schematic/results labelling.
+// a draft saved before shortName/longName (or the anchor air-mass fields)
+// existed won't have them; backfill so older drafts don't crash the
+// schematic/results labelling.
 function withNameFallbacks<T extends BuilderElement>(el: T): T {
 	return {
 		...el,
 		shortName: el.shortName || el.name,
 		longName: el.longName || el.shortName || el.name,
+		anchorAirMassKg: el.anchorAirMassKg ?? null,
+		anchorMaterial: el.anchorMaterial ?? null,
 	};
 }
 
@@ -322,6 +342,7 @@ export function loadDraft(): BuilderState | null {
 			...parsed,
 			elements: parsed.elements.map(withNameFallbacks),
 			clampons: (parsed.clampons ?? []).map(withNameFallbacks),
+			anchorSafetyFactor: parsed.anchorSafetyFactor ?? null,
 		};
 	} catch {
 		return null;

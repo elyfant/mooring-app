@@ -122,8 +122,12 @@ function Row({
 					)}
 				</Stack>
 				<Typography variant="caption" color="text.secondary">
-					{kindMeta(element.kind).label} · {element.buoyancyKg > 0 ? "+" : ""}
-					{element.buoyancyKg} kg{element.kind === "line" ? "/m" : ""}
+					{kindMeta(element.kind).label} ·{" "}
+					{element.anchorAirMassKg != null
+						? `${element.anchorAirMassKg} kg air (${element.buoyancyKg.toFixed(1)} kg wet)`
+						: `${element.buoyancyKg > 0 ? "+" : ""}${element.buoyancyKg} kg${
+								element.kind === "line" ? "/m" : ""
+							}`}
 				</Typography>
 				<Typography variant="caption" color="text.secondary" display="block">
 					HAB {n1(span.bottom)} m · Depth {n1(depthBottom)} m

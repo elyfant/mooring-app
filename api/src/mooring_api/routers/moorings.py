@@ -47,6 +47,12 @@ class ElementIn(BaseModel):
     diameter_m: float = 0.0
     drag: float = 1.3
     material: int | None = None
+    # anchor-only bookkeeping: buoyancy_kg is always the solver's wet (submerged)
+    # weight, but that's not the number people reading the build sheet order or
+    # lift — these carry the dry/air mass and the material it was derived from,
+    # purely for display; the solver never sees them.
+    anchor_air_mass_kg: float | None = None
+    anchor_material: str | None = None
     breaking_load_kg: float | None = None
 
 

@@ -5,6 +5,7 @@ import type { Kind } from "@/lib/builder/types";
 const FLOAT_COLOR = "#f97316"; // floats render orange regardless of the kind's default colour
 const CANISTER_FILL = "#f5d9b8";
 const CANISTER_CAP = "#52525b";
+const BREVIO_COLOR = "#7c3aed"; // purple, matches the "instrument" kind colour
 
 /**
  * A tiny library of simple schematic shapes, one per general component
@@ -75,13 +76,32 @@ export function ComponentGlyph({
 	if (kind === "release" && n.includes("canister")) {
 		// an LRT-style release with its own rope canister: two capsules
 		// straddling the line, the release body (taller, with an acoustic
-		// head cap) on one side and the canister on the other
+		// head cap) on one side and the canister on the other. A catalogue
+		// variant with an RBR brevio3 clamped on between the canisters (name
+		// carries "brevio") gets a third, purple capsule touching the
+		// canister's outer edge — same spot a real clamp-on would sit.
 		const hCanister = 14;
 		const hBody = 18;
+		const canisterX = cx - 9;
+		const hasBrevio = n.includes("brevio");
+		const hBrevio = 11;
+		const wBrevio = 6;
 		return (
 			<g>
+				{hasBrevio && (
+					<rect
+						x={canisterX - wBrevio}
+						y={cy - hBrevio / 2}
+						width={wBrevio}
+						height={hBrevio}
+						rx={wBrevio / 2}
+						fill={BREVIO_COLOR}
+						stroke={outline}
+						strokeWidth={1}
+					/>
+				)}
 				<rect
-					x={cx - 9}
+					x={canisterX}
 					y={cy - hCanister / 2}
 					width={8}
 					height={hCanister}

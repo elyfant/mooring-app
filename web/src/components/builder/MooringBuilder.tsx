@@ -37,6 +37,7 @@ import type {
 	BuilderElement,
 } from "@/lib/builder/types";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import DownloadIcon from "@mui/icons-material/Download";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
@@ -101,6 +102,7 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 	const [savedId, setSavedId] = useState<number | null>(mooringId ?? null);
 	const [snackbar, setSnackbar] = useState<string | null>(null);
 	const [submitted, setSubmitted] = useState<AnalyseRequest | null>(null);
+	const [downloadingReport, setDownloadingReport] = useState(false);
 	const analysis = useAnalysis(submitted);
 
 	const loaded = useMooring(mooringId ?? null);
@@ -180,6 +182,52 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 					onError: (err) => setSnackbar(err.message),
 				},
 			);
+		}
+	};
+
+	const handleDownloadReport = async () => {
+		if (!analysis.data) return;
+		setDownloadingReport(true);
+		try {
+			const [{ pdf }, { MooringReportDocument }, { svgNodeToPngDataUrl }] =
+				await Promise.all([
+					import("@react-pdf/renderer"),
+					import("@/components/builder/MooringReportDocument"),
+					import("@/lib/report/svgToPng"),
+				]);
+
+			const svgEl = document.querySelector<SVGSVGElement>(
+				'svg[aria-label="static mooring build sheet, not to depth scale"]',
+			);
+			const schematic = svgEl ? await svgNodeToPngDataUrl(svgEl) : null;
+
+			const blob = await pdf(
+				<MooringReportDocument
+					name={state.name}
+					waterDepthM={state.waterDepthM}
+					seabedType={state.seabedType}
+					anchorSafetyFactor={state.anchorSafetyFactor}
+					current={state.current}
+					elements={state.elements}
+					clampons={state.clampons}
+					result={analysis.data}
+					schematic={schematic}
+					generatedAt={new Date()}
+				/>,
+			).toBlob();
+
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = `${state.name || "mooring"}-report.pdf`;
+			a.click();
+			URL.revokeObjectURL(url);
+		} catch (err) {
+			setSnackbar(
+				err instanceof Error ? err.message : "Could not build the report",
+			);
+		} finally {
+			setDownloadingReport(false);
 		}
 	};
 
@@ -274,6 +322,30 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 								? "Re-run analysis"
 								: "Run analysis"}
 					</Button>
+					<Tooltip
+						title={
+							analysis.data
+								? "Download a PDF report of this design and analysis"
+								: "Run analysis first"
+						}
+					>
+						<span>
+							<Button
+								variant="outlined"
+								startIcon={
+									downloadingReport ? (
+										<CircularProgress size={16} />
+									) : (
+										<DownloadIcon />
+									)
+								}
+								disabled={!analysis.data || downloadingReport}
+								onClick={handleDownloadReport}
+							>
+								Download report
+							</Button>
+						</span>
+					</Tooltip>
 				</Toolbar>
 			</AppBar>
 
