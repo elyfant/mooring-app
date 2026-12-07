@@ -150,6 +150,50 @@ export function ComponentGlyph({
 		);
 	}
 
+	if (kind === "float" && n.includes("lollipop")) {
+		// twin marker floats threaded on a pole, with a small cap/flag fitting
+		// at the top — the pole is drawn first so it reads as running through
+		// the gap between the two balls, same as the real hardware.
+		const r = 5;
+		const gap = 5.5;
+		return (
+			<g>
+				<line
+					x1={cx}
+					y1={cy - 9}
+					x2={cx}
+					y2={cy + r + 3}
+					stroke="#3f3f46"
+					strokeWidth={2}
+				/>
+				<rect
+					x={cx - 3.5}
+					y={cy - 14}
+					width={7}
+					height={5}
+					rx={1}
+					fill="#18181b"
+				/>
+				<circle
+					cx={cx - gap}
+					cy={cy}
+					r={r}
+					fill={FLOAT_COLOR}
+					stroke={outline}
+					strokeWidth={1}
+				/>
+				<circle
+					cx={cx + gap}
+					cy={cy}
+					r={r}
+					fill={FLOAT_COLOR}
+					stroke={outline}
+					strokeWidth={1}
+				/>
+			</g>
+		);
+	}
+
 	if (kind === "float" && n.includes("double") && n.includes("pickup")) {
 		// two pickup floats side by side
 		const r = 3.5;

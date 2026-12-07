@@ -7,6 +7,7 @@ import { useColorMode } from "@/theme/ThemeRegistry";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import LightModeIcon from "@mui/icons-material/LightMode";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
 import {
 	AppBar,
 	Box,
@@ -18,6 +19,7 @@ import {
 	IconButton,
 	Stack,
 	Toolbar,
+	Tooltip,
 	Typography,
 } from "@mui/material";
 import Link from "next/link";
@@ -36,6 +38,15 @@ export default function HomePage() {
 						Mooring Designer
 					</Typography>
 					<AccountMenu />
+					<Tooltip title="Mooring theory & design guide">
+						<IconButton
+							component={Link}
+							href="/theory"
+							aria-label="theory and guide"
+						>
+							<MenuBookIcon />
+						</IconButton>
+					</Tooltip>
 					<IconButton onClick={toggle} aria-label="toggle colour mode">
 						{mode === "light" ? <DarkModeIcon /> : <LightModeIcon />}
 					</IconButton>

@@ -1,3 +1,4 @@
+import type { SensitivityScanResult } from "@/components/builder/CurrentSensitivity";
 import { computeElementSpans, findHostLineIndex } from "@/lib/builder/geometry";
 import type {
 	AnalyseResponse,
@@ -60,6 +61,28 @@ const styles = StyleSheet.create({
 
 function n1(x: number | null | undefined): string {
 	return x == null ? "—" : x.toFixed(1);
+}
+
+function n2(x: number | null | undefined): string {
+	return x == null ? "—" : x.toFixed(2);
+}
+
+/** Resultant speed of an (u, v) current vector. */
+function currentMagnitude(uMs: number, vMs: number): number {
+	return Math.hypot(uMs, vMs);
+}
+
+/** Compass bearing (°T, clockwise from North) the current is flowing
+ *  *towards* — u is east, v is north, so this is the standard oceanographic
+ *  "current direction" convention (as opposed to wind's "coming from"). */
+function currentDirectionDeg(uMs: number, vMs: number): number {
+	return (Math.atan2(uMs, vMs) * (180 / Math.PI) + 360) % 360;
+}
+
+/** Worst (largest) instrument tilt across every in-line element in a result —
+ *  mirrors the same figure the current-sensitivity scan uses on screen. */
+function worstTiltDeg(resp: AnalyseResponse): number {
+	return Math.max(0, ...(resp.elements ?? []).map((e) => e.tilt_deg));
 }
 
 function buoyancyLabel(b: number | undefined, isLine: boolean): string {
@@ -157,6 +180,7 @@ export function MooringReportDocument({
 	clampons,
 	result,
 	schematic,
+	sensitivityScan,
 	generatedAt,
 }: {
 	name: string;
@@ -168,6 +192,7 @@ export function MooringReportDocument({
 	clampons: BuilderClampOn[];
 	result: AnalyseResponse;
 	schematic: { dataUrl: string; width: number; height: number } | null;
+	sensitivityScan?: SensitivityScanResult | null;
 	generatedAt: Date;
 }) {
 	const s = result.summary;
@@ -281,6 +306,104 @@ export function MooringReportDocument({
 			</Page>
 
 			<Page size="A4" style={styles.page}>
+				<Text style={styles.h2}>Elements — analysis results</Text>
+				<Text style={styles.sub}>
+					Every in-line element, as solved under the current profile below —
+					static (zero-current) height and the blown-down height/excursion it
+					settles to under load.
+				</Text>
+				<View style={styles.table}>
+					<View style={styles.tr}>
+						<Th w={0.4}>#</Th>
+						<Th w={1.8}>Element</Th>
+						<Th w={0.9}>Static (m)</Th>
+						<Th w={0.9}>Height (m)</Th>
+						<Th w={1}>Weight/buoy</Th>
+						<Th w={0.9}>Blow-down (m)</Th>
+						<Th w={0.9}>Excursion (m)</Th>
+						<Th w={0.7}>Tilt (°)</Th>
+						<Th w={0.8}>T top (kg)</Th>
+						<Th w={0.8}>T bot (kg)</Th>
+					</View>
+					{elements.map((el, i) => {
+						const e = els.find((x) => x.index === i);
+						return (
+							<View key={el.uid} style={styles.tr}>
+								<Td w={0.4}>{String(i + 1)}</Td>
+								<Td w={1.8}>{el.shortName || el.name}</Td>
+								<Td w={0.9} right>
+									{e ? n1(e.height_neutral_m) : "—"}
+								</Td>
+								<Td w={0.9} right>
+									{e ? n1(e.height_mid_m) : "—"}
+								</Td>
+								<Td w={1}>{elementBuoyancyLabel(el)}</Td>
+								<Td w={0.9} right>
+									{e ? n2(e.blowdown_m) : "—"}
+								</Td>
+								<Td w={0.9} right>
+									{e ? n1(e.excursion_m) : "—"}
+								</Td>
+								<Td w={0.7} right>
+									{e ? n1(e.tilt_deg) : "—"}
+								</Td>
+								<Td w={0.8} right>
+									{e ? n1(e.tension_top_kg) : "—"}
+								</Td>
+								<Td w={0.8} right>
+									{e ? n1(e.tension_bottom_kg) : "—"}
+								</Td>
+							</View>
+						);
+					})}
+				</View>
+
+				{clampons.length > 0 && (
+					<>
+						<Text style={styles.h2}>Clamp-ons — analysis results</Text>
+						<View style={styles.table}>
+							<View style={styles.tr}>
+								<Th w={1.8}>Device</Th>
+								<Th w={0.9}>Static (m)</Th>
+								<Th w={0.9}>Height (m)</Th>
+								<Th w={1}>Weight/buoy</Th>
+								<Th w={0.9}>Blow-down (m)</Th>
+								<Th w={0.9}>Excursion (m)</Th>
+								<Th w={0.7}>Tilt (°)</Th>
+								<Th w={1.3}>On element</Th>
+							</View>
+							{clampons.map((c, i) => {
+								const r = cos.find((x) => x.index === i);
+								const hostIdx = r?.host_element_index;
+								const host =
+									hostIdx != null ? elements[hostIdx]?.shortName : undefined;
+								return (
+									<View key={c.uid} style={styles.tr}>
+										<Td w={1.8}>{c.shortName || c.name}</Td>
+										<Td w={0.9} right>
+											{r ? n1(r.height_neutral_m) : "—"}
+										</Td>
+										<Td w={0.9} right>
+											{c.heightM.toFixed(1)}
+										</Td>
+										<Td w={1}>{buoyancyLabel(c.buoyancyKg, false)}</Td>
+										<Td w={0.9} right>
+											{r ? n2(r.blowdown_m) : "—"}
+										</Td>
+										<Td w={0.9} right>
+											{r ? n1(r.excursion_m) : "—"}
+										</Td>
+										<Td w={0.7} right>
+											{r ? n1(r.tilt_deg) : "—"}
+										</Td>
+										<Td w={1.3}>{host ?? "—"}</Td>
+									</View>
+								);
+							})}
+						</View>
+					</>
+				)}
+
 				<Text style={styles.h2}>Bill of materials — in-line elements</Text>
 				<View style={styles.table}>
 					<View style={styles.tr}>
@@ -393,25 +516,89 @@ export function MooringReportDocument({
 				})()}
 
 				<Text style={styles.h2}>Environment — current profile</Text>
+				<Text style={styles.sub}>
+					Direction is the compass bearing (°T) the current flows towards,
+					clockwise from North — not the meteorological "from" convention.
+				</Text>
 				<View style={styles.table}>
 					<View style={styles.tr}>
-						<Th>Height above bed (m)</Th>
+						<Th>Depth below surface (m)</Th>
 						<Th>u (m/s, E)</Th>
 						<Th>v (m/s, N)</Th>
+						<Th>Magnitude (m/s)</Th>
+						<Th>Direction (°T)</Th>
 					</View>
-					{current.map((c) => (
-						<View key={c.uid} style={styles.tr}>
-							<Td right>{c.zM.toFixed(1)}</Td>
-							<Td right>{c.uMs.toFixed(3)}</Td>
-							<Td right>{c.vMs.toFixed(3)}</Td>
-						</View>
-					))}
+					{[...current]
+						.sort((a, b) => a.depthM - b.depthM)
+						.map((c) => (
+							<View key={c.uid} style={styles.tr}>
+								<Td right>{c.depthM.toFixed(1)}</Td>
+								<Td right>{c.uMs.toFixed(3)}</Td>
+								<Td right>{c.vMs.toFixed(3)}</Td>
+								<Td right>{n2(currentMagnitude(c.uMs, c.vMs))}</Td>
+								<Td right>{n1(currentDirectionDeg(c.uMs, c.vMs))}</Td>
+							</View>
+						))}
 					{current.length === 0 && (
 						<View style={styles.tr}>
 							<Td>No current profile set — zero current assumed.</Td>
 						</View>
 					)}
 				</View>
+
+				{sensitivityScan && sensitivityScan.points.length > 0 && (
+					<>
+						<Text style={styles.h2}>Current sensitivity (scanned)</Text>
+						<Text style={styles.sub}>
+							{sensitivityScan.thresholdK != null
+								? `Estimated current at which the anchor stops holding: ×${sensitivityScan.thresholdK.toFixed(2)} the configured profile — a top-of-profile (near-surface) current of ${n2(sensitivityScan.baseMag * sensitivityScan.thresholdK)} m/s (configured baseline: ${n2(sensitivityScan.baseMag)} m/s).`
+								: `The anchor kept holding across the whole tested range (up to ×${Math.max(...sensitivityScan.points.map((p) => p.k)).toFixed(1)}, a top-of-profile current of ${n2(sensitivityScan.baseMag * Math.max(...sensitivityScan.points.map((p) => p.k)))} m/s) — something else (blow-down or tilt) will limit this design before the anchor does.`}
+						</Text>
+						<View style={styles.table}>
+							<View style={styles.tr}>
+								<Th>×</Th>
+								<Th>Top-of-profile (m/s)</Th>
+								<Th>Blow-down (m)</Th>
+								<Th>Tilt (° worst)</Th>
+								<Th>Weight on bottom (kg)</Th>
+								<Th>Holding?</Th>
+							</View>
+							{sensitivityScan.points.map((p) => {
+								const isThreshold =
+									sensitivityScan.thresholdK != null &&
+									Math.abs(p.k - sensitivityScan.thresholdK) < 1e-6;
+								const wob = p.resp.anchor?.weight_on_bottom_kg ?? null;
+								return (
+									<View key={p.k} style={styles.tr}>
+										<Text
+											style={[styles.td, isThreshold ? styles.passFail : {}]}
+										>
+											{`×${p.k.toFixed(2)}`}
+										</Text>
+										<Td right>{n2(sensitivityScan.baseMag * p.k)}</Td>
+										<Td right>
+											{p.resp.summary
+												? n2(p.resp.summary.top_float_blowdown_m)
+												: "—"}
+										</Td>
+										<Td right>{n1(worstTiltDeg(p.resp))}</Td>
+										<Td right>{wob != null ? n1(wob) : "—"}</Td>
+										<Text
+											style={[
+												styles.td,
+												wob != null && wob >= 0
+													? styles.passFail
+													: styles.passOk,
+											]}
+										>
+											{wob != null && wob < 0 ? "yes" : "NO — dragging"}
+										</Text>
+									</View>
+								);
+							})}
+						</View>
+					</>
+				)}
 
 				<Footer generatedAt={generatedAt} />
 			</Page>

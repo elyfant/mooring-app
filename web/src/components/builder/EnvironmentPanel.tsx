@@ -66,63 +66,90 @@ export function EnvironmentPanel({
 					Current profile
 				</Typography>
 				<Typography variant="caption" color="text.secondary">
-					Height above the sea bed and the current there. Static analysis for
-					now; time series comes later.
+					Depth below the sea surface and the current there, listed top
+					(near-surface, 0 m) to bottom (near-seabed, {state.waterDepthM} m) —
+					not the order you added them in, so the row you're editing is always
+					the one you think it is. Entering depth this way means changing the
+					water depth below doesn't change where your surface current sits —
+					only the seabed-end point needs to track it. Always include a point at
+					the seabed (depth = water depth); without one the solver linearly
+					extrapolates past your deepest point, which can give an unrealistic
+					bottom current.
 				</Typography>
 				<Stack spacing={1} sx={{ mt: 1 }}>
-					{state.current.map((p) => (
-						<Stack key={p.uid} direction="row" spacing={1} alignItems="center">
-							<TextField
-								label="z (m)"
-								size="small"
-								type="number"
-								value={p.zM}
-								onChange={(e) =>
-									dispatch({
-										type: "updateCurrentPoint",
-										uid: p.uid,
-										patch: { zM: Number(e.target.value) },
-									})
-								}
-							/>
-							<TextField
-								label="u (m/s)"
-								size="small"
-								type="number"
-								value={p.uMs}
-								onChange={(e) =>
-									dispatch({
-										type: "updateCurrentPoint",
-										uid: p.uid,
-										patch: { uMs: Number(e.target.value) },
-									})
-								}
-							/>
-							<TextField
-								label="v (m/s)"
-								size="small"
-								type="number"
-								value={p.vMs}
-								onChange={(e) =>
-									dispatch({
-										type: "updateCurrentPoint",
-										uid: p.uid,
-										patch: { vMs: Number(e.target.value) },
-									})
-								}
-							/>
-							<IconButton
-								size="small"
-								aria-label="remove point"
-								disabled={state.current.length <= 2}
-								onClick={() =>
-									dispatch({ type: "removeCurrentPoint", uid: p.uid })
-								}
-							>
-								<DeleteOutlineIcon fontSize="small" />
-							</IconButton>
-						</Stack>
-					))}
+					{[...state.current]
+						.sort((a, b) => a.depthM - b.depthM)
+						.map((p, i, sorted) => {
+							const mag = Math.hypot(p.uMs, p.vMs);
+							const edge =
+								i === 0 ? "top" : i === sorted.length - 1 ? "bottom" : null;
+							return (
+								<Stack
+									key={p.uid}
+									direction="row"
+									spacing={1}
+									alignItems="center"
+								>
+									<TextField
+										label="Depth (m)"
+										size="small"
+										type="number"
+										value={p.depthM}
+										onChange={(e) =>
+											dispatch({
+												type: "updateCurrentPoint",
+												uid: p.uid,
+												patch: { depthM: Number(e.target.value) },
+											})
+										}
+									/>
+									<TextField
+										label="u (m/s)"
+										size="small"
+										type="number"
+										value={p.uMs}
+										onChange={(e) =>
+											dispatch({
+												type: "updateCurrentPoint",
+												uid: p.uid,
+												patch: { uMs: Number(e.target.value) },
+											})
+										}
+									/>
+									<TextField
+										label="v (m/s)"
+										size="small"
+										type="number"
+										value={p.vMs}
+										onChange={(e) =>
+											dispatch({
+												type: "updateCurrentPoint",
+												uid: p.uid,
+												patch: { vMs: Number(e.target.value) },
+											})
+										}
+									/>
+									<Typography
+										variant="caption"
+										color="text.secondary"
+										sx={{ minWidth: 92 }}
+									>
+										{mag.toFixed(2)} m/s
+										{edge ? ` · ${edge}` : ""}
+									</Typography>
+									<IconButton
+										size="small"
+										aria-label="remove point"
+										disabled={state.current.length <= 2}
+										onClick={() =>
+											dispatch({ type: "removeCurrentPoint", uid: p.uid })
+										}
+									>
+										<DeleteOutlineIcon fontSize="small" />
+									</IconButton>
+								</Stack>
+							);
+						})}
 					<Button
 						size="small"
 						startIcon={<AddIcon />}

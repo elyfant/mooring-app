@@ -5,6 +5,7 @@ import { AnalysisResults } from "@/components/builder/AnalysisResults";
 import { AssemblyList } from "@/components/builder/AssemblyList";
 import { ClampOnPickerDialog } from "@/components/builder/ClampOnPickerDialog";
 import { ComponentPalette } from "@/components/builder/ComponentPalette";
+import type { SensitivityScanResult } from "@/components/builder/CurrentSensitivity";
 import { ElementFormDialog } from "@/components/builder/ElementFormDialog";
 import { EnvironmentPanel } from "@/components/builder/EnvironmentPanel";
 import { MooringElementList } from "@/components/builder/MooringElementList";
@@ -42,6 +43,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import SaveIcon from "@mui/icons-material/Save";
@@ -102,6 +104,8 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 	const [savedId, setSavedId] = useState<number | null>(mooringId ?? null);
 	const [snackbar, setSnackbar] = useState<string | null>(null);
 	const [submitted, setSubmitted] = useState<AnalyseRequest | null>(null);
+	const [sensitivityScan, setSensitivityScan] =
+		useState<SensitivityScanResult | null>(null);
 	const [downloadingReport, setDownloadingReport] = useState(false);
 	const analysis = useAnalysis(submitted);
 
@@ -212,6 +216,7 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 					clampons={state.clampons}
 					result={analysis.data}
 					schematic={schematic}
+					sensitivityScan={!stale ? sensitivityScan : null}
 					generatedAt={new Date()}
 				/>,
 			).toBlob();
@@ -264,6 +269,15 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 						Mooring Designer
 					</Typography>
 					<AccountMenu />
+					<Tooltip title="Mooring theory & design guide">
+						<IconButton
+							component={Link}
+							href="/theory"
+							aria-label="theory and guide"
+						>
+							<MenuBookIcon />
+						</IconButton>
+					</Tooltip>
 					<Tooltip title="My moorings">
 						<IconButton
 							component={Link}
@@ -314,7 +328,10 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 							)
 						}
 						disabled={!runnable || analysis.isFetching}
-						onClick={() => setSubmitted(currentRequest)}
+						onClick={() => {
+							setSubmitted(currentRequest);
+							setSensitivityScan(null);
+						}}
 					>
 						{analysis.isFetching
 							? "Analysing…"
@@ -607,6 +624,9 @@ export function MooringBuilder({ mooringId }: { mooringId?: number }) {
 									clampons={state.clampons}
 									waterDepthM={state.waterDepthM}
 									neutral={neutral}
+									baseRequest={!stale ? submitted : null}
+									anchorSafetyFactor={state.anchorSafetyFactor}
+									onSensitivityResult={setSensitivityScan}
 								/>
 							)}
 						</Stack>

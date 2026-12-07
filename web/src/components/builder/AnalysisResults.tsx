@@ -1,7 +1,9 @@
 "use client";
 
 import type { components } from "@/lib/api/client";
+import { ANCHOR_MATERIALS } from "@/lib/builder/anchorMaterials";
 import type {
+	AnalyseRequest,
 	AnalyseResponse,
 	BuilderClampOn,
 	BuilderElement,
@@ -26,6 +28,10 @@ import {
 } from "@mui/material";
 import { useEffect, useState } from "react";
 import { BackupPlot } from "./BackupPlot";
+import {
+	CurrentSensitivityPane,
+	type SensitivityScanResult,
+} from "./CurrentSensitivity";
 
 type Diagnostic = components["schemas"]["Diagnostic"];
 type CriterionCheck = components["schemas"]["CriterionCheck"];
@@ -37,17 +43,19 @@ function Stat({
 	label,
 	value,
 	hint,
+	color,
 }: {
 	label: string;
 	value: string;
 	hint?: string;
+	color?: string;
 }) {
 	const body = (
 		<Box>
 			<Typography variant="caption" color="text.secondary" display="block">
 				{label}
 			</Typography>
-			<Typography variant="body2" fontWeight={600}>
+			<Typography variant="body2" fontWeight={600} color={color}>
 				{value}
 			</Typography>
 		</Box>
@@ -101,24 +109,167 @@ function SummaryPane({ result }: { result: AnalyseResponse }) {
 			<Stat
 				label="Reserve buoyancy (above anchor)"
 				value={`${n1(s.net_buoyancy_kg)} kg`}
-			/>
-			<Stat
-				label="Anchor tension"
-				value={`${n1(a.total_tension_kg)} kg  (V ${n1(a.vertical_load_kg)}, H ${n1(
-					a.horizontal_load_kg,
-				)})`}
-			/>
-			<Stat
-				label="Weight on the bottom"
-				value={`${n1(a.weight_on_bottom_kg)} kg`}
-			/>
-			<Stat
-				label="Safe anchor mass"
-				value={`${n1(a.safe_wet_mass_kg)} kg wet · ${n1(
-					a.safe_dry_lead_mass_kg,
-				)} lead · ${n1(a.safe_dry_railway_iron_mass_kg)} railway iron`}
+				hint="net wet buoyancy of everything above the anchor, at rest — see the Anchor tab for the anchor's own weight"
 			/>
 		</Box>
+	);
+}
+
+/** "+34.0 kg" / "-14.6 kg" — signed, 1dp. */
+function signed(x: number): string {
+	return `${x >= 0 ? "+" : ""}${n1(x)} kg`;
+}
+
+function AnchorPane({
+	result,
+	elements,
+	anchorSafetyFactor,
+}: {
+	result: AnalyseResponse;
+	elements: BuilderElement[];
+	anchorSafetyFactor: number | null;
+}) {
+	const a = result.anchor;
+	if (!a) {
+		return (
+			<Alert severity="error">
+				No equilibrium was found — see the Errors tab.
+			</Alert>
+		);
+	}
+
+	const anchorEl = elements.find((e) => e.kind === "anchor");
+	const material = anchorEl?.anchorMaterial ?? null;
+	const installedDryKg = anchorEl?.anchorAirMassKg ?? null;
+	const installedWetKg = anchorEl ? Math.abs(anchorEl.buoyancyKg) : null;
+	const materialLabel =
+		material != null ? ANCHOR_MATERIALS[material].label : null;
+
+	// the required-dry figure in the *installed* material, so the margin
+	// below is a true like-for-like comparison — falls back to lead (the
+	// more common choice) when the anchor's weight was entered directly
+	// and no material was ever selected.
+	const requiredDryKg =
+		material === "railway_iron"
+			? a.safe_dry_railway_iron_mass_kg
+			: a.safe_dry_lead_mass_kg;
+	const requiredWetKg = a.safe_wet_mass_kg;
+
+	const dryMarginKg =
+		installedDryKg != null ? installedDryKg - requiredDryKg : null;
+	const wetMarginKg =
+		installedWetKg != null ? installedWetKg - requiredWetKg : null;
+
+	const holding = a.weight_on_bottom_kg < 0;
+	const sfLabel =
+		anchorSafetyFactor != null
+			? `${anchorSafetyFactor}×`
+			: "1.5× (WHOI/MDD default)";
+
+	return (
+		<Stack spacing={2.5}>
+			<Box
+				sx={{
+					display: "grid",
+					gap: 2,
+					gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+				}}
+			>
+				<Stat
+					label="Material"
+					value={materialLabel ?? "unknown (weight entered directly)"}
+				/>
+				<Stat
+					label="Installed — dry (air) weight"
+					value={installedDryKg != null ? `${n1(installedDryKg)} kg` : "—"}
+					hint="what the anchor weighs on a scale, before it goes in the water — this is the number you order and lift"
+				/>
+				<Stat
+					label="Installed — wet (submerged) weight"
+					value={installedWetKg != null ? `${n1(installedWetKg)} kg` : "—"}
+					hint="effective holding weight once submerged: dry weight × the material's wet fraction (buoyancy displaces the rest)"
+				/>
+				<Stat
+					label="Holding load (vertical)"
+					value={`${n1(a.vertical_load_kg)} kg`}
+					hint="the vertical component of tension at the anchor — the upward pull the rest of the mooring exerts, which the anchor's weight must counteract"
+				/>
+				<Stat
+					label="Drag load (horizontal)"
+					value={`${n1(a.horizontal_load_kg)} kg`}
+					hint="the horizontal component of tension at the anchor — what the current is trying to drag it sideways with"
+				/>
+				<Stat
+					label="Total tension at anchor"
+					value={`${n1(a.total_tension_kg)} kg`}
+				/>
+			</Box>
+
+			<Alert severity={holding ? "success" : "error"} variant="outlined">
+				Weight on the bottom: <strong>{n1(a.weight_on_bottom_kg)} kg</strong> (
+				{holding
+					? "holding — net weight stays on the seabed"
+					: "FAILING — net load is lifting/dragging the anchor"}
+				, criterion: must stay negative)
+			</Alert>
+
+			<Paper
+				variant="outlined"
+				sx={{
+					p: 2,
+					borderColor: (theme) =>
+						(dryMarginKg ?? 0) >= 0
+							? theme.palette.success.main
+							: theme.palette.error.main,
+					borderWidth: 2,
+				}}
+			>
+				<Typography variant="subtitle2" gutterBottom>
+					Safe anchor mass — current config, at {sfLabel} safety factor
+				</Typography>
+				<Box
+					sx={{
+						display: "grid",
+						gap: 2,
+						gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+					}}
+				>
+					<Stat
+						label="Required — wet"
+						value={`${n1(requiredWetKg)} kg`}
+						hint="safety_factor × (vertical load + horizontal load / bed friction) — straight out of the AnchorHoldModel formula"
+					/>
+					<Stat
+						label="Required — dry"
+						value={`${n1(requiredDryKg)} kg${materialLabel ? ` (${materialLabel.toLowerCase()})` : ""}`}
+						hint="the wet requirement converted to a dry/air weight for this anchor's material — the number directly comparable to what's installed"
+					/>
+					{wetMarginKg != null && (
+						<Stat
+							label="Wet margin"
+							value={signed(wetMarginKg)}
+							color={wetMarginKg >= 0 ? "success.main" : "error.main"}
+							hint="installed wet weight − required wet mass"
+						/>
+					)}
+					{dryMarginKg != null && (
+						<Stat
+							label="Dry margin"
+							value={signed(dryMarginKg)}
+							color={dryMarginKg >= 0 ? "success.main" : "error.main"}
+							hint="installed dry weight − required dry mass, same material — the actual amount of spare (or missing) anchor"
+						/>
+					)}
+				</Box>
+				{material == null && (
+					<Alert severity="info" variant="outlined" sx={{ mt: 1.5 }}>
+						This anchor's wet weight was entered directly, so no material is
+						known — "required — dry" above assumes lead. Set a material on the
+						anchor element for an exact figure.
+					</Alert>
+				)}
+			</Paper>
+		</Stack>
 	);
 }
 
@@ -299,6 +450,9 @@ export function AnalysisResults({
 	clampons,
 	waterDepthM,
 	neutral,
+	baseRequest,
+	anchorSafetyFactor,
+	onSensitivityResult,
 }: {
 	result: AnalyseResponse;
 	stale: boolean;
@@ -306,6 +460,9 @@ export function AnalysisResults({
 	clampons: BuilderClampOn[];
 	waterDepthM: number;
 	neutral?: { elements: number[]; clampons: number[] };
+	baseRequest?: AnalyseRequest | null;
+	anchorSafetyFactor?: number | null;
+	onSensitivityResult?: (result: SensitivityScanResult | null) => void;
 }) {
 	const warnings = result.warnings ?? [];
 	const errors = result.errors ?? [];
@@ -314,6 +471,16 @@ export function AnalysisResults({
 
 	const panes = [
 		{ label: "Summary", node: <SummaryPane result={result} /> },
+		{
+			label: "Anchor",
+			node: (
+				<AnchorPane
+					result={result}
+					elements={elements}
+					anchorSafetyFactor={anchorSafetyFactor ?? null}
+				/>
+			),
+		},
 		{
 			label: "Elements",
 			node: (
@@ -335,6 +502,20 @@ export function AnalysisResults({
 			label: `Criteria${failed ? ` (${failed})` : ""}`,
 			node: <CriteriaPane checks={checks} />,
 		},
+		...(baseRequest
+			? [
+					{
+						label: "Current sensitivity",
+						node: (
+							<CurrentSensitivityPane
+								baseRequest={baseRequest}
+								waterDepthM={waterDepthM}
+								onResult={onSensitivityResult}
+							/>
+						),
+					},
+				]
+			: []),
 		{
 			label: `Warnings${warnings.length ? ` (${warnings.length})` : ""}`,
 			node: <DiagnosticsPane items={warnings} kind="warning" />,

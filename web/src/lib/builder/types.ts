@@ -43,7 +43,11 @@ export interface BuilderClampOn extends BuilderElement {
 
 export interface CurrentPoint {
 	uid: string;
-	zM: number; // height above the sea bed
+	// depth below the sea surface — fixed regardless of water depth, so
+	// changing waterDepthM doesn't silently move every current point's
+	// physical position. Converted to the solver's height-above-bed (z_m)
+	// convention at the API/save boundary (toAnalyseRequest, toMooringIn).
+	depthM: number;
 	uMs: number;
 	vMs: number;
 }

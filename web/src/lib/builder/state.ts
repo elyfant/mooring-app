@@ -22,8 +22,8 @@ export const initialState: BuilderState = {
 	elements: [],
 	clampons: [],
 	current: [
-		{ uid: uid(), zM: 200, uMs: 0.5, vMs: 0 },
-		{ uid: uid(), zM: 0, uMs: 0, vMs: 0 },
+		{ uid: uid(), depthM: 0, uMs: 0.5, vMs: 0 },
+		{ uid: uid(), depthM: 200, uMs: 0, vMs: 0 },
 	],
 	anchorSafetyFactor: null,
 };
@@ -133,7 +133,7 @@ export function reducer(
 				...state,
 				current: [
 					...state.current,
-					{ uid: uid(), zM: state.waterDepthM / 2, uMs: 0, vMs: 0 },
+					{ uid: uid(), depthM: state.waterDepthM / 2, uMs: 0, vMs: 0 },
 				],
 			};
 		case "updateCurrentPoint":
@@ -154,8 +154,8 @@ export function reducer(
 			return {
 				...initialState,
 				current: [
-					{ uid: uid(), zM: initialState.waterDepthM, uMs: 0.5, vMs: 0 },
-					{ uid: uid(), zM: 0, uMs: 0, vMs: 0 },
+					{ uid: uid(), depthM: 0, uMs: 0.5, vMs: 0 },
+					{ uid: uid(), depthM: initialState.waterDepthM, uMs: 0, vMs: 0 },
 				],
 				anchorSafetyFactor: null,
 			};
@@ -196,9 +196,17 @@ export function toAnalyseRequest(s: BuilderState): AnalyseRequest {
 			kind: "static",
 			profiles: [
 				{
+					// convert depth-below-surface (the editing/storage convention)
+					// to the solver's height-above-bed convention here, at the
+					// request boundary
 					points: [...s.current]
-						.sort((a, b) => b.zM - a.zM)
-						.map((p) => ({ z_m: p.zM, u_ms: p.uMs, v_ms: p.vMs, w_ms: 0 })),
+						.sort((a, b) => a.depthM - b.depthM)
+						.map((p) => ({
+							z_m: s.waterDepthM - p.depthM,
+							u_ms: p.uMs,
+							v_ms: p.vMs,
+							w_ms: 0,
+						})),
 				},
 			],
 		},
@@ -247,8 +255,10 @@ export function toMooringIn(
 			...elToMooringIn(c),
 			height_m: c.heightM,
 		})),
+		// server storage is height-above-bed (z_m); convert here, same as
+		// toAnalyseRequest
 		current: s.current.map((p) => ({
-			z_m: p.zM,
+			z_m: s.waterDepthM - p.depthM,
 			u_ms: p.uMs,
 			v_ms: p.vMs,
 			w_ms: 0,
@@ -285,17 +295,18 @@ function elFromMooringOut(
 
 /** Rebuilds builder state from a loaded, previously-saved mooring. */
 export function fromMooringOut(m: MooringOut): BuilderState {
+	// server storage is height-above-bed (z_m); convert to depth-below-surface
 	const current =
 		m.current.length > 0
 			? m.current.map((p) => ({
 					uid: uid(),
-					zM: p.z_m,
+					depthM: m.water_depth_m - p.z_m,
 					uMs: p.u_ms,
 					vMs: p.v_ms,
 				}))
 			: [
-					{ uid: uid(), zM: m.water_depth_m, uMs: 0.5, vMs: 0 },
-					{ uid: uid(), zM: 0, uMs: 0, vMs: 0 },
+					{ uid: uid(), depthM: 0, uMs: 0.5, vMs: 0 },
+					{ uid: uid(), depthM: m.water_depth_m, uMs: 0, vMs: 0 },
 				];
 	return {
 		name: m.name,
@@ -342,6 +353,20 @@ export function loadDraft(): BuilderState | null {
 			...parsed,
 			elements: parsed.elements.map(withNameFallbacks),
 			clampons: (parsed.clampons ?? []).map(withNameFallbacks),
+			// older drafts stored height-above-bed as `zM`; convert to the
+			// current depth-below-surface convention so they don't silently
+			// misinterpret as depth
+			current: parsed.current.map((p) => {
+				const legacy = p as unknown as { zM?: number };
+				return legacy.zM != null && p.depthM == null
+					? {
+							uid: p.uid,
+							depthM: parsed.waterDepthM - legacy.zM,
+							uMs: p.uMs,
+							vMs: p.vMs,
+						}
+					: p;
+			}),
 			anchorSafetyFactor: parsed.anchorSafetyFactor ?? null,
 		};
 	} catch {

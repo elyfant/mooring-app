@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth/hooks";
 import AddIcon from "@mui/icons-material/Add";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import DeleteIcon from "@mui/icons-material/Delete";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
 import {
 	Alert,
 	AppBar,
@@ -56,6 +57,15 @@ export default function MyMooringsPage() {
 						My moorings
 					</Typography>
 					<AccountMenu />
+					<Tooltip title="Mooring theory & design guide">
+						<IconButton
+							component={Link}
+							href="/theory"
+							aria-label="theory and guide"
+						>
+							<MenuBookIcon />
+						</IconButton>
+					</Tooltip>
 				</Toolbar>
 			</AppBar>
 
